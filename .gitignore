@@ -8,3 +8,6 @@ wheels/
 
 # Virtual environments
 .venv
+.omc/sessions/
+.omc/state/
+eda_output/

@@ -21,11 +21,11 @@ def fig_to_base64(fig: plt.Figure) -> str:
 
 def make_chart_price_distribution(df: pd.DataFrame) -> str:
     fig, axes = plt.subplots(1, 2, figsize=(14, 5))
-    axes[0].hist(df["price"], bins=80, edgecolor="white", color="#4a90d9")
+    axes[0].hist(df["price"], bins=80, edgecolor="white", color="#b5920a")
     axes[0].set_title("Price Distribution")
     axes[0].set_xlabel("Price ($)")
     axes[0].set_ylabel("Count")
-    axes[1].hist(np.log10(df["price"]), bins=80, edgecolor="white", color="#4a90d9")
+    axes[1].hist(np.log10(df["price"]), bins=80, edgecolor="white", color="#b5920a")
     axes[1].set_title("Price Distribution (log₁₀)")
     axes[1].set_xlabel("log₁₀(Price)")
     axes[1].set_ylabel("Count")
@@ -36,7 +36,7 @@ def make_chart_price_distribution(df: pd.DataFrame) -> str:
 def make_chart_price_by_type(df: pd.DataFrame) -> str:
     type_med = df.groupby("type")["price"].median().sort_values(ascending=True)
     fig, ax = plt.subplots(figsize=(10, 6))
-    ax.barh(type_med.index, type_med.values, color="#4a90d9")
+    ax.barh(type_med.index, type_med.values, color="#b5920a")
     ax.set_xlabel("Median Price ($)")
     ax.set_title("Median Price by Property Type")
     ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"${x:,.0f}"))
@@ -47,7 +47,7 @@ def make_chart_price_by_type(df: pd.DataFrame) -> str:
 def make_chart_price_over_time(df: pd.DataFrame) -> str:
     monthly = df.set_index("date_sold").resample("ME")["price"].median()
     fig, ax = plt.subplots(figsize=(12, 5))
-    monthly.plot(ax=ax, marker="o", markersize=3, color="#4a90d9")
+    monthly.plot(ax=ax, marker="o", markersize=3, color="#b5920a")
     ax.set_title("Median Sale Price Over Time (Monthly)")
     ax.set_ylabel("Median Price ($)")
     ax.set_xlabel("")
@@ -67,7 +67,7 @@ def make_chart_correlation(df: pd.DataFrame) -> str:
 
 def make_chart_price_vs_cbd(df: pd.DataFrame) -> str:
     fig, ax = plt.subplots(figsize=(10, 6))
-    ax.scatter(df["km_from_cbd"], df["price"], alpha=0.15, s=8, color="#4a90d9")
+    ax.scatter(df["km_from_cbd"], df["price"], alpha=0.15, s=8, color="#b5920a")
     ax.set_xlabel("Distance from CBD (km)")
     ax.set_ylabel("Price ($)")
     ax.set_title("Price vs Distance from CBD")
@@ -108,7 +108,7 @@ def make_chart_geographic(df: pd.DataFrame) -> str:
 def make_chart_sales_volume(df: pd.DataFrame) -> str:
     monthly_vol = df.set_index("date_sold").resample("ME")["price"].count()
     fig, ax = plt.subplots(figsize=(12, 5))
-    ax.bar(monthly_vol.index, monthly_vol.values, width=25, color="#4a90d9")
+    ax.bar(monthly_vol.index, monthly_vol.values, width=25, color="#b5920a")
     ax.set_title("Monthly Sales Volume")
     ax.set_ylabel("Number of Sales")
     ax.set_xlabel("")
@@ -121,7 +121,7 @@ def make_chart_actual_vs_predicted(results: dict) -> str:
     actuals = np.array(results["actuals"])
     preds = np.array(results["predictions"])
     fig, ax = plt.subplots(figsize=(8, 8))
-    ax.scatter(actuals, preds, alpha=0.1, s=6, color="#4a90d9")
+    ax.scatter(actuals, preds, alpha=0.1, s=6, color="#b5920a")
     lim_max = max(actuals.max(), preds.max()) * 1.05
     ax.plot([0, lim_max], [0, lim_max], "r--", linewidth=1, label="Perfect prediction")
     ax.set_xlabel("Actual Price ($)")
@@ -146,7 +146,7 @@ def make_chart_residuals(results: dict) -> str:
 
     fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 
-    axes[0].scatter(preds, residuals, alpha=0.1, s=6, color="#4a90d9")
+    axes[0].scatter(preds, residuals, alpha=0.1, s=6, color="#b5920a")
     axes[0].axhline(0, color="red", linestyle="--", linewidth=1)
     axes[0].set_xlabel("Predicted Price ($)")
     axes[0].set_ylabel("Residual ($)")
@@ -154,7 +154,7 @@ def make_chart_residuals(results: dict) -> str:
     axes[0].xaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"${x/1e6:.1f}M"))
     axes[0].yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"${x/1e6:.1f}M"))
 
-    axes[1].hist(pct_error, bins=80, edgecolor="white", color="#4a90d9")
+    axes[1].hist(pct_error, bins=80, edgecolor="white", color="#b5920a")
     axes[1].axvline(0, color="red", linestyle="--", linewidth=1)
     axes[1].set_xlabel("Percentage Error (%)")
     axes[1].set_ylabel("Count")
@@ -169,7 +169,7 @@ def make_chart_feature_importance(results: dict) -> str:
     names = [x[0] for x in fi]
     values = [x[1] for x in fi]
     fig, ax = plt.subplots(figsize=(10, 7))
-    ax.barh(names[::-1], values[::-1], color="#4a90d9")
+    ax.barh(names[::-1], values[::-1], color="#b5920a")
     ax.set_xlabel("Importance (gain)")
     ax.set_title("Feature Importance (LightGBM)")
     fig.tight_layout()
@@ -242,12 +242,13 @@ def build_report(df_raw: pd.DataFrame, df_clean: pd.DataFrame, model_results: di
 <title>Sydney House Prices - EDA Report</title>
 <style>
   :root {{
-    --bg: #f8f9fa;
+    --bg: #fff9e6;
     --card: #ffffff;
-    --accent: #4a90d9;
-    --text: #2c3e50;
-    --muted: #6c757d;
-    --border: #dee2e6;
+    --accent: #b5920a;
+    --accent-bright: #ffcc00;
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --border: #e6d9a8;
   }}
   * {{ margin: 0; padding: 0; box-sizing: border-box; }}
   body {{
@@ -328,7 +329,7 @@ def build_report(df_raw: pd.DataFrame, df_clean: pd.DataFrame, model_results: di
     letter-spacing: 0.03em;
     color: var(--muted);
   }}
-  tr:hover {{ background: #f1f5f9; }}
+  tr:hover {{ background: #fff4cc; }}
   .two-col {{
     display: grid;
     grid-template-columns: 1fr 1fr;
