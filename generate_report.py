@@ -1,3 +1,5 @@
+import json
+
 import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
@@ -115,7 +117,66 @@ def make_chart_sales_volume(df: pd.DataFrame) -> str:
     return fig_to_base64(fig)
 
 
-def build_report(df_raw: pd.DataFrame, df_clean: pd.DataFrame) -> str:
+def make_chart_actual_vs_predicted(results: dict) -> str:
+    actuals = np.array(results["actuals"])
+    preds = np.array(results["predictions"])
+    fig, ax = plt.subplots(figsize=(8, 8))
+    ax.scatter(actuals, preds, alpha=0.1, s=6, color="#4a90d9")
+    lim_max = max(actuals.max(), preds.max()) * 1.05
+    ax.plot([0, lim_max], [0, lim_max], "r--", linewidth=1, label="Perfect prediction")
+    ax.set_xlabel("Actual Price ($)")
+    ax.set_ylabel("Predicted Price ($)")
+    ax.set_title("Actual vs Predicted Price")
+    ax.set_xlim(0, lim_max)
+    ax.set_ylim(0, lim_max)
+    ax.set_aspect("equal")
+    ax.legend()
+    fmt = plt.FuncFormatter(lambda x, _: f"${x/1e6:.1f}M")
+    ax.xaxis.set_major_formatter(fmt)
+    ax.yaxis.set_major_formatter(fmt)
+    fig.tight_layout()
+    return fig_to_base64(fig)
+
+
+def make_chart_residuals(results: dict) -> str:
+    actuals = np.array(results["actuals"])
+    preds = np.array(results["predictions"])
+    residuals = actuals - preds
+    pct_error = residuals / actuals * 100
+
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+    axes[0].scatter(preds, residuals, alpha=0.1, s=6, color="#4a90d9")
+    axes[0].axhline(0, color="red", linestyle="--", linewidth=1)
+    axes[0].set_xlabel("Predicted Price ($)")
+    axes[0].set_ylabel("Residual ($)")
+    axes[0].set_title("Residuals vs Predicted")
+    axes[0].xaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"${x/1e6:.1f}M"))
+    axes[0].yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"${x/1e6:.1f}M"))
+
+    axes[1].hist(pct_error, bins=80, edgecolor="white", color="#4a90d9")
+    axes[1].axvline(0, color="red", linestyle="--", linewidth=1)
+    axes[1].set_xlabel("Percentage Error (%)")
+    axes[1].set_ylabel("Count")
+    axes[1].set_title("Error Distribution")
+
+    fig.tight_layout()
+    return fig_to_base64(fig)
+
+
+def make_chart_feature_importance(results: dict) -> str:
+    fi = results["feature_importance"]
+    names = [x[0] for x in fi]
+    values = [x[1] for x in fi]
+    fig, ax = plt.subplots(figsize=(10, 7))
+    ax.barh(names[::-1], values[::-1], color="#4a90d9")
+    ax.set_xlabel("Importance (gain)")
+    ax.set_title("Feature Importance (LightGBM)")
+    fig.tight_layout()
+    return fig_to_base64(fig)
+
+
+def build_report(df_raw: pd.DataFrame, df_clean: pd.DataFrame, model_results: dict | None = None) -> str:
     sns.set_theme(style="whitegrid")
 
     # Stats from clean data
@@ -140,6 +201,11 @@ def build_report(df_raw: pd.DataFrame, df_clean: pd.DataFrame) -> str:
         "geographic": make_chart_geographic(df_clean),
         "volume": make_chart_sales_volume(df_clean),
     }
+
+    if model_results:
+        charts["actual_vs_pred"] = make_chart_actual_vs_predicted(model_results)
+        charts["residuals"] = make_chart_residuals(model_results)
+        charts["feat_importance"] = make_chart_feature_importance(model_results)
 
     def fmt_price(v: float) -> str:
         return f"${v:,.0f}"
@@ -480,15 +546,93 @@ def build_report(df_raw: pd.DataFrame, df_clean: pd.DataFrame) -> str:
   <div class="finding"><strong>Multicollinearity:</strong> bed/bath/parking are intercorrelated (0.54&ndash;0.79); cash_rate and inflation_index are near-redundant (r = -0.77); lat/lng overlap with km_from_cbd</div>
 </div>
 
-<!-- ────────────── Modelling ────────────── -->
-<h2>9. Modelling Recommendations</h2>
+<!-- ────────────── Model Results ────────────── -->
+{"" if not model_results else f'''
+<h2>9. LightGBM Price Prediction Model</h2>
+<div class="card">
+  <p>A LightGBM gradient boosting model was trained to predict property prices using 5-fold cross-validation.
+     The target variable is <code>log1p(price)</code> to handle the log-normal distribution.
+     All metrics below are reported in original dollar space on out-of-fold predictions.</p>
+
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="label">R&sup2; Score</div>
+      <div class="value">{model_results["overall"]["r2"]:.3f}</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">MAE</div>
+      <div class="value">{fmt_price(model_results["overall"]["mae"])}</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Median AE</div>
+      <div class="value">{fmt_price(model_results["overall"]["median_ae"])}</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">RMSE</div>
+      <div class="value">{fmt_price(model_results["overall"]["rmse"])}</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">MAPE</div>
+      <div class="value">{model_results["overall"]["mape"]:.1f}%</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Samples</div>
+      <div class="value">{model_results["n_samples"]:,}</div>
+    </div>
+  </div>
+
+  <h3>Cross-Validation Fold Results</h3>
+  <table>
+    <thead><tr><th>Fold</th><th>MAE</th><th>RMSE</th><th>R&sup2;</th><th>MAPE</th><th>Trees</th></tr></thead>
+    <tbody>
+    {"".join(f'<tr><td>{fm["fold"]}</td><td>{fmt_price(fm["mae"])}</td><td>{fmt_price(fm["rmse"])}</td><td>{fm["r2"]:.4f}</td><td>{fm["mape"]:.1f}%</td><td>{fm["num_trees"]}</td></tr>' for fm in model_results["fold_metrics"])}
+    </tbody>
+  </table>
+
+  <h3>Error Percentiles</h3>
+  <table>
+    <thead><tr><th>Percentile</th><th>Absolute Error</th></tr></thead>
+    <tbody>
+    {"".join(f'<tr><td>{k.upper()}</td><td>{fmt_price(v)}</td></tr>' for k, v in model_results["error_percentiles"].items())}
+    </tbody>
+  </table>
+  <p>50% of predictions are within <strong>{fmt_price(model_results["error_percentiles"]["p50"])}</strong> of the actual price,
+     and 90% are within <strong>{fmt_price(model_results["error_percentiles"]["p90"])}</strong>.</p>
+</div>
+
+<div class="card">
+  <h3>Actual vs Predicted</h3>
+  <div class="chart"><img src="data:image/png;base64,{charts["actual_vs_pred"]}" alt="Actual vs Predicted"></div>
+  <p>Points cluster tightly around the diagonal for properties under $3M. Higher-value properties show
+     more prediction variance, which is expected given their scarcity in the training data.</p>
+</div>
+
+<div class="card">
+  <h3>Residual Analysis</h3>
+  <div class="chart"><img src="data:image/png;base64,{charts["residuals"]}" alt="Residuals"></div>
+  <p>Residuals are approximately centered at zero with slight heteroscedasticity &mdash; prediction error
+     increases with property value. The percentage error distribution is roughly symmetric, indicating
+     no systematic over- or under-prediction bias.</p>
+</div>
+
+<div class="card">
+  <h3>Feature Importance</h3>
+  <div class="chart"><img src="data:image/png;base64,{charts["feat_importance"]}" alt="Feature importance"></div>
+  <p><strong>Distance from CBD</strong> is the dominant predictor, followed by suburb longitude (east-west position),
+     property size, suburb median income, and number of bathrooms. The macroeconomic features (cash rate,
+     property inflation index) also contribute meaningfully, capturing temporal price trends.</p>
+</div>
+'''}
+
+<!-- ────────────── Recommendations ────────────── -->
+<h2>{"10" if model_results else "9"}. Further Recommendations</h2>
 <div class="card">
   <ol style="padding-left:1.2rem;">
-    <li><strong>Log-transform the target</strong> &mdash; price is log-normal; predicting log(price) will improve model fit and reduce outlier influence.</li>
-    <li><strong>Address multicollinearity</strong> &mdash; drop or combine correlated features. Consider keeping <code>km_from_cbd</code> over lat/lng, and one of cash_rate/inflation_index.</li>
-    <li><strong>Encode property type</strong> &mdash; significant price variation across types makes this an important categorical feature.</li>
-    <li><strong>Handle remaining NaNs</strong> &mdash; median imputation for the small number of missing bed/bath/size values, or drop if using tree-based models.</li>
-    <li><strong>Consider feature engineering</strong> &mdash; price per sqm, bed-to-bath ratio, or suburb-level aggregates may add predictive power.</li>
+    <li><strong>Suburb-level encoding</strong> &mdash; target encoding or embedding suburb identity could capture local micro-market effects beyond what lat/lng and median income provide.</li>
+    <li><strong>Temporal features</strong> &mdash; adding lagged price indices or rolling suburb medians may improve temporal generalization.</li>
+    <li><strong>Segment-specific models</strong> &mdash; separate models for houses vs apartments, or inner-city vs outer suburbs, could reduce heteroscedasticity.</li>
+    <li><strong>Hyperparameter tuning</strong> &mdash; Bayesian optimization over learning rate, tree depth, and regularization parameters.</li>
+    <li><strong>Ensemble methods</strong> &mdash; blending with a linear model or CatBoost may improve robustness.</li>
   </ol>
 </div>
 
@@ -507,7 +651,13 @@ if __name__ == "__main__":
     df_clean = pd.read_csv("data/domain_properties_clean.csv")
     df_clean["date_sold"] = pd.to_datetime(df_clean["date_sold"], dayfirst=True)
 
-    html = build_report(df_raw, df_clean)
+    model_results = None
+    model_path = Path("model_results.json")
+    if model_path.exists():
+        model_results = json.loads(model_path.read_text())
+        print(f"Loaded model results from {model_path}")
+
+    html = build_report(df_raw, df_clean, model_results)
     out_path = Path("report.html")
     out_path.write_text(html)
     print(f"Report written to {out_path.resolve()}")
