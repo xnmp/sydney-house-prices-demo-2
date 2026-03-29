@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Plotly modebar styling */
+.modebar-btn path {
+  fill: #6b6b6b !important;
+}
+.modebar-btn:hover path {
+  fill: #b5920a !important;
+}

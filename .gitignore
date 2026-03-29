@@ -11,3 +11,9 @@ wheels/
 .omc/sessions/
 .omc/state/
 eda_output/
+report.html
+model_results.json
+
+# Web app
+web/node_modules/
+web/dist/
