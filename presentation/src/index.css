@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sol-base03: #002b36;
+  --color-sol-base02: #073642;
+  --color-sol-base01: #586e75;
+  --color-sol-base00: #657b83;
+  --color-sol-base0: #839496;
+  --color-sol-base1: #93a1a1;
+  --color-sol-base2: #eee8d5;
+  --color-sol-base3: #fdf6e3;
+  --color-sol-yellow: #b58900;
+  --color-sol-orange: #cb4b16;
+  --color-sol-red: #dc322f;
+  --color-sol-magenta: #d33682;
+  --color-sol-violet: #6c71c4;
+  --color-sol-blue: #268bd2;
+  --color-sol-cyan: #2aa198;
+  --color-sol-green: #859900;
+  --color-cba-yellow: #FFCC00;
+  --color-cba-gold: #CC9900;
+  --color-cba-black: #1a1a1a;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--color-sol-base3);
+  font-family: var(--font-sans);
+  color: var(--color-sol-base03);
+}
+
+::selection {
+  background: var(--color-cba-yellow);
+  color: var(--color-sol-base03);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-sol-base1); border-radius: 2px; }
+
+/* Dot grid background pattern */
+.dot-grid {
+  background-image: radial-gradient(circle, var(--color-sol-base1) 0.5px, transparent 0.5px);
+  background-size: 24px 24px;
+  opacity: 0.3;
+}
+
+/* Terminal cursor blink */
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+.cursor-blink {
+  animation: blink 1s step-end infinite;
+}
+
+/* Spinner animation for Claude thinking */
+@keyframes spin-dots {
+  0% { content: '⠋'; }
+  8% { content: '⠙'; }
+  16% { content: '⠹'; }
+  24% { content: '⠸'; }
+  32% { content: '⠼'; }
+  40% { content: '⠴'; }
+  48% { content: '⠦'; }
+  56% { content: '⠧'; }
+  64% { content: '⠇'; }
+  72% { content: '⠏'; }
+  80% { content: '⠋'; }
+  100% { content: '⠋'; }
+}
+
+/* Gradient text utility */
+.gradient-text {
+  background: linear-gradient(135deg, var(--color-cba-yellow) 0%, var(--color-sol-orange) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Glow effect */
+.cba-glow {
+  box-shadow: 0 0 20px rgba(255, 204, 0, 0.15), 0 0 60px rgba(255, 204, 0, 0.05);
+}
+
+/* Shimmer animation */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255, 204, 0, 0.1), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 3s ease-in-out infinite;
+}
