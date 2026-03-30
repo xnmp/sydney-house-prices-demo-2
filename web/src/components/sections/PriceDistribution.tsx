@@ -16,7 +16,7 @@ export const PriceDistribution = () => {
   const [binCount, setBinCount] = useState(60);
 
   const stats = useMemo(() => {
-    const prices = data.map((r) => r.price).sort((a, b) => a - b);
+    const prices = data.map((r) => r.Price).sort((a, b) => a - b);
     const n = prices.length;
     const mean = prices.reduce((a, b) => a + b, 0) / n;
     const median = prices[Math.floor(n / 2)];
@@ -32,8 +32,8 @@ export const PriceDistribution = () => {
   const traces = useMemo(() => {
     const groups = groupOption.getGroups(data);
     const prices = logScale
-      ? data.map((r) => Math.log10(r.price))
-      : data.map((r) => r.price);
+      ? data.map((r) => Math.log10(r.Price))
+      : data.map((r) => r.Price);
 
     if (groupByKey === "none") {
       return [

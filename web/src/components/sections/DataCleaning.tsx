@@ -2,26 +2,39 @@ import { Card } from "../layout/Card";
 import { Section } from "../layout/Section";
 
 const CLEANING_STEPS = [
-  { issue: "Property size < 20 sqm", action: "Removed", affected: 2 },
-  { issue: "Multi-dwelling entries (bed>10, bath>10, parking>15)", action: "Removed", affected: 52 },
-  { issue: "Duplicate sales (same price/date/suburb/bed/bath/size/type)", action: "Removed (kept first)", affected: 30 },
-  { issue: "Residential properties with 0 bedrooms", action: "Recoded to NaN", affected: 21 },
-  { issue: "Residential properties with 0 bathrooms", action: "Recoded to NaN", affected: 44 },
-  { issue: "Oversized apartment/townhouse lots (>5000 sqm)", action: "Size set to NaN", affected: 3 },
+  { issue: "Missing Price (target)", action: "Removed", affected: "7,610" },
+  { issue: "BuildingArea 'inf' strings", action: "Set to NaN", affected: "7" },
+  { issue: "Zero-encoded Landsize", action: "Set to NaN", affected: "1,942" },
+  { issue: "Zero-encoded Bedroom/Bathroom/BuildingArea", action: "Set to NaN", affected: "111" },
+  { issue: "Implausible Bedroom (>10, 2x Rooms)", action: "Set to NaN", affected: "1" },
+  { issue: "Implausible Car (>10)", action: "Set to NaN", affected: "2" },
+  { issue: "Landsize > 100K sqm", action: "Set to NaN", affected: "2" },
+  { issue: "Unit Landsize > 2000 sqm", action: "Set to NaN", affected: "177" },
+  { issue: "BuildingArea > 5000 sqm", action: "Set to NaN", affected: "3" },
+  { issue: "YearBuilt out of range (<1800 or >2025)", action: "Set to NaN", affected: "1" },
+  { issue: "Price > $10M outliers", action: "Removed", affected: "1" },
+  { issue: "Near-duplicate rows", action: "Removed (kept first)", affected: "6" },
+  { issue: "Implausible Rooms > 10", action: "Removed", affected: "1" },
 ];
 
 const REMAINING_NANS = [
-  { column: "num_bath", count: 44, pct: "0.4%" },
-  { column: "num_bed", count: 21, pct: "0.2%" },
-  { column: "property_size", count: 3, pct: "0.0%" },
+  { column: "BuildingArea", count: "14,834", pct: "54.5%" },
+  { column: "YearBuilt", count: "15,110", pct: "55.5%" },
+  { column: "Landsize", count: "9,247", pct: "33.9%" },
+  { column: "Car", count: "6,829", pct: "25.1%" },
+  { column: "Bathroom", count: "6,438", pct: "23.6%" },
+  { column: "Bedroom", count: "6,423", pct: "23.6%" },
+  { column: "Latitude", count: "6,301", pct: "23.1%" },
+  { column: "Longtitude", count: "6,301", pct: "23.1%" },
 ];
 
 export const DataCleaning = () => (
   <Section id="cleaning" title="Data Cleaning" number={2}>
     <Card>
       <p className="text-sm text-[#6b6b6b] mb-4">
-        The raw dataset contained <strong>11,160</strong> rows. After cleaning,{" "}
-        <strong>11,076</strong> rows remain (<strong>84</strong> removed, 0.8%).
+        The raw dataset contained <strong>34,857</strong> rows. After cleaning,{" "}
+        <strong>27,239</strong> rows remain (<strong>7,618</strong> removed, 21.9%
+        — primarily due to missing price values).
       </p>
 
       <h3 className="text-sm font-semibold uppercase tracking-wider text-[#6b6b6b] mb-2">
@@ -42,7 +55,9 @@ export const DataCleaning = () => (
                 <td className="px-3 py-2">{s.issue}</td>
                 <td className="px-3 py-2">
                   <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${
-                    s.action === "Removed" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700"
+                    s.action === "Removed" || s.action === "Removed (kept first)"
+                      ? "bg-red-50 text-red-700"
+                      : "bg-amber-50 text-amber-700"
                   }`}>
                     {s.action}
                   </span>
@@ -57,6 +72,10 @@ export const DataCleaning = () => (
       <h3 className="text-sm font-semibold uppercase tracking-wider text-[#6b6b6b] mb-2">
         Remaining Missing Values
       </h3>
+      <p className="text-xs text-[#6b6b6b] mb-2">
+        High missingness in BuildingArea/YearBuilt is inherent to the dataset.
+        The model uses only complete rows for these features.
+      </p>
       <table className="w-full text-sm">
         <thead>
           <tr className="bg-[#fff9e6]">

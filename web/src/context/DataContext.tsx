@@ -21,6 +21,9 @@ const parseDate = (s: string): Date => {
   return new Date(Number(y), Number(m) - 1, Number(d));
 };
 
+const toNullableNum = (s: string): number | null =>
+  s === "" || s === "NaN" ? null : Number(s);
+
 export const DataProvider = ({ children }: { children: ReactNode }) => {
   const [state, setState] = useState<DataState>({
     data: [],
@@ -33,7 +36,7 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
     const load = async () => {
       try {
         const [csvRes, modelRes] = await Promise.all([
-          fetch("/data/domain_properties_clean.csv"),
+          fetch("/data/Melbourne_housing_clean.csv"),
           fetch("/model_results.json"),
         ]);
 
@@ -44,23 +47,28 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
         });
 
         const data: PropertyRow[] = parsed.data.map((r) => ({
-          price: Number(r.price),
-          date_sold: parseDate(r.date_sold),
-          suburb: r.suburb,
-          num_bath: r.num_bath === "" ? null : Number(r.num_bath),
-          num_bed: r.num_bed === "" ? null : Number(r.num_bed),
-          num_parking: Number(r.num_parking),
-          property_size: r.property_size === "" ? null : Number(r.property_size),
-          type: r.type,
-          suburb_population: Number(r.suburb_population),
-          suburb_median_income: Number(r.suburb_median_income),
-          suburb_sqkm: Number(r.suburb_sqkm),
-          suburb_lat: Number(r.suburb_lat),
-          suburb_lng: Number(r.suburb_lng),
-          suburb_elevation: Number(r.suburb_elevation),
-          cash_rate: Number(r.cash_rate),
-          property_inflation_index: Number(r.property_inflation_index),
-          km_from_cbd: Number(r.km_from_cbd),
+          Suburb: r.Suburb,
+          Address: r.Address,
+          Rooms: Number(r.Rooms),
+          Type: r.Type,
+          Method: r.Method,
+          SellerG: r.SellerG,
+          Date: parseDate(r.Date),
+          Distance: toNullableNum(r.Distance),
+          Postcode: toNullableNum(r.Postcode),
+          Bedroom: toNullableNum(r.Bedroom),
+          Bathroom: toNullableNum(r.Bathroom),
+          Car: toNullableNum(r.Car),
+          Landsize: toNullableNum(r.Landsize),
+          BuildingArea: toNullableNum(r.BuildingArea),
+          YearBuilt: toNullableNum(r.YearBuilt),
+          CouncilArea: r.CouncilArea,
+          Latitude: toNullableNum(r.Latitude),
+          Longtitude: toNullableNum(r.Longtitude),
+          Regionname: r.Regionname,
+          Propertycount: toNullableNum(r.Propertycount),
+          ParkingArea: r.ParkingArea,
+          Price: Number(r.Price),
         }));
 
         const modelResults: ModelResults = await modelRes.json();

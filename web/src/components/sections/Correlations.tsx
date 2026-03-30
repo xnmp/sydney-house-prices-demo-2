@@ -7,20 +7,18 @@ import { PLOTLY_LAYOUT, PLOTLY_CONFIG } from "../../utils/colors";
 import { computeCorrelationMatrix } from "../../utils/dataTransforms";
 
 const NUMERIC_COLS = [
-  "price",
-  "num_bath",
-  "num_bed",
-  "num_parking",
-  "property_size",
-  "suburb_population",
-  "suburb_median_income",
-  "suburb_sqkm",
-  "suburb_lat",
-  "suburb_lng",
-  "suburb_elevation",
-  "cash_rate",
-  "property_inflation_index",
-  "km_from_cbd",
+  "Price",
+  "Rooms",
+  "Bedroom",
+  "Bathroom",
+  "Car",
+  "Distance",
+  "Landsize",
+  "BuildingArea",
+  "YearBuilt",
+  "Latitude",
+  "Longtitude",
+  "Propertycount",
 ];
 
 export const Correlations = () => {
@@ -28,7 +26,7 @@ export const Correlations = () => {
 
   const { matrix, corrWithPrice } = useMemo(() => {
     const result = computeCorrelationMatrix(data, NUMERIC_COLS);
-    const priceIdx = NUMERIC_COLS.indexOf("price");
+    const priceIdx = NUMERIC_COLS.indexOf("Price");
     const corrWithPrice = NUMERIC_COLS.filter((_, i) => i !== priceIdx)
       .map((col, i) => ({
         col,
@@ -63,7 +61,7 @@ export const Correlations = () => {
           layout={{
             ...PLOTLY_LAYOUT,
             title: { text: "Correlation Heatmap", font: { size: 15 } },
-            margin: { t: 40, r: 20, b: 120, l: 140 },
+            margin: { t: 40, r: 20, b: 120, l: 120 },
             xaxis: { ...PLOTLY_LAYOUT.xaxis, tickangle: -45 },
           }}
           config={PLOTLY_CONFIG}

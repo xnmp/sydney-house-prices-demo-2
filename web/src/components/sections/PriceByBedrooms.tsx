@@ -12,11 +12,11 @@ export const PriceByBedrooms = () => {
 
   const traces = useMemo(() => {
     const filtered = data.filter(
-      (r) => r.num_bed != null && r.num_bed >= 1 && r.num_bed <= maxBeds
+      (r) => r.Bedroom != null && r.Bedroom >= 1 && r.Bedroom <= maxBeds
     );
-    const beds = [...new Set(filtered.map((r) => r.num_bed!))].sort((a, b) => a - b);
+    const beds = [...new Set(filtered.map((r) => r.Bedroom!))].sort((a, b) => a - b);
     return beds.map((b, i) => ({
-      y: filtered.filter((r) => r.num_bed === b).map((r) => r.price),
+      y: filtered.filter((r) => r.Bedroom === b).map((r) => r.Price),
       type: "box" as const,
       name: `${b} bed${b > 1 ? "s" : ""}`,
       marker: { color: CHART_COLORS[i % CHART_COLORS.length] },

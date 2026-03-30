@@ -15,9 +15,9 @@ export const PriceTrends = () => {
   const { months, prices, volumes } = useMemo(() => {
     const buckets = new Map<string, number[]>();
     for (const r of data) {
-      const key = monthKey(r.date_sold);
+      const key = monthKey(r.Date);
       const arr = buckets.get(key) ?? [];
-      arr.push(r.price);
+      arr.push(r.Price);
       buckets.set(key, arr);
     }
     const sorted = [...buckets.entries()].sort((a, b) => a[0].localeCompare(b[0]));
@@ -116,9 +116,9 @@ export const PriceTrends = () => {
           style={{ height: 350 }}
         />
         <p className="text-sm text-[#6b6b6b] mt-3">
-          Drag the range slider to zoom into specific time periods. Median prices
-          accelerated from mid-2020 onward, coinciding with historically low cash rates
-          during COVID-19. Volume peaked in late 2021 before rate hikes began.
+          Drag the range slider to zoom into specific time periods. This dataset
+          covers Jan 2016 to Mar 2018, capturing Melbourne's property market
+          during a period of strong price growth.
         </p>
       </Card>
     </Section>

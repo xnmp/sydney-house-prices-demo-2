@@ -16,7 +16,7 @@ export const Header = ({ activeSection }: { activeSection: string }) => (
       <div className="flex items-center gap-3">
         <div className="w-8 h-8 bg-[#FFCC00] rounded" />
         <h1 className="text-xl font-bold text-[#1a1a1a]">
-          Sydney House Prices
+          Melbourne House Prices
         </h1>
       </div>
       <nav className="hidden lg:flex gap-1">

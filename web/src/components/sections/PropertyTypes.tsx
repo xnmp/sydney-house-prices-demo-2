@@ -6,6 +6,12 @@ import { Section } from "../layout/Section";
 import { formatPriceFull, formatNumber } from "../../utils/formatters";
 import { PLOTLY_LAYOUT, PLOTLY_CONFIG, CHART_COLORS } from "../../utils/colors";
 
+const TYPE_LABELS: Record<string, string> = {
+  h: "House",
+  t: "Townhouse",
+  u: "Unit",
+};
+
 export const PropertyTypes = () => {
   const { data } = useData();
 
@@ -13,10 +19,11 @@ export const PropertyTypes = () => {
     const countMap = new Map<string, number>();
     const priceMap = new Map<string, number[]>();
     for (const r of data) {
-      countMap.set(r.type, (countMap.get(r.type) ?? 0) + 1);
-      const arr = priceMap.get(r.type) ?? [];
-      arr.push(r.price);
-      priceMap.set(r.type, arr);
+      const label = TYPE_LABELS[r.Type] ?? r.Type;
+      countMap.set(label, (countMap.get(label) ?? 0) + 1);
+      const arr = priceMap.get(label) ?? [];
+      arr.push(r.Price);
+      priceMap.set(label, arr);
     }
     const sorted = [...countMap.entries()].sort((a, b) => b[1] - a[1]);
     const types = sorted.map(([t]) => t);
@@ -53,14 +60,14 @@ export const PropertyTypes = () => {
             ]}
             layout={{
               ...PLOTLY_LAYOUT,
-              margin: { ...PLOTLY_LAYOUT.margin, l: 180 },
+              margin: { ...PLOTLY_LAYOUT.margin, l: 120 },
               yaxis: { ...PLOTLY_LAYOUT.yaxis, autorange: "reversed" as const },
               xaxis: { ...PLOTLY_LAYOUT.xaxis, title: "Number of Sales" },
             }}
             config={PLOTLY_CONFIG}
             useResizeHandler
             className="w-full"
-            style={{ height: 420 }}
+            style={{ height: 300 }}
           />
         </Card>
 
@@ -81,13 +88,13 @@ export const PropertyTypes = () => {
             ]}
             layout={{
               ...PLOTLY_LAYOUT,
-              margin: { ...PLOTLY_LAYOUT.margin, l: 180 },
+              margin: { ...PLOTLY_LAYOUT.margin, l: 120 },
               xaxis: { ...PLOTLY_LAYOUT.xaxis, title: "Median Price ($)" },
             }}
             config={PLOTLY_CONFIG}
             useResizeHandler
             className="w-full"
-            style={{ height: 420 }}
+            style={{ height: 300 }}
           />
         </Card>
       </div>

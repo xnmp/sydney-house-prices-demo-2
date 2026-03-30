@@ -8,24 +8,26 @@ import { formatPriceFull, formatPercent, formatR2 } from "../../utils/formatters
 import { PLOTLY_LAYOUT, PLOTLY_CONFIG, CHART_COLORS } from "../../utils/colors";
 
 const FEATURE_LABELS: Record<string, string> = {
-  km_from_cbd: "Distance from CBD",
-  suburb_lng: "Suburb Longitude",
-  property_size: "Property Size",
-  suburb_median_income: "Suburb Median Income",
-  num_bath: "Bathrooms",
-  property_inflation_index: "Property Inflation Index",
-  num_bed: "Bedrooms",
-  cash_rate: "Cash Rate",
-  suburb_lat: "Suburb Latitude",
+  BuildingArea: "Building Area",
+  Distance: "Distance from CBD",
+  Latitude: "Latitude",
+  Longtitude: "Longitude",
+  YearBuilt: "Year Built",
+  Landsize: "Land Size",
+  Rooms: "Rooms",
+  region_encoded: "Region",
   type_encoded: "Property Type",
-  suburb_population: "Suburb Population",
-  price_per_sqm_suburb: "Price/sqm (Suburb)",
-  suburb_elevation: "Suburb Elevation",
+  Bathroom: "Bathrooms",
+  building_land_ratio: "Building/Land Ratio",
+  Propertycount: "Property Count",
+  Bedroom: "Bedrooms",
   sale_year: "Sale Year",
-  num_parking: "Parking Spaces",
-  suburb_sqkm: "Suburb Area (sqkm)",
-  bed_bath_ratio: "Bed/Bath Ratio",
+  method_encoded: "Sale Method",
   sale_month: "Sale Month",
+  Car: "Car Spaces",
+  bed_bath_ratio: "Bed/Bath Ratio",
+  rooms_per_car: "Rooms/Car Ratio",
+  sale_quarter: "Sale Quarter",
 };
 
 export const ModelResults = () => {
@@ -59,9 +61,11 @@ export const ModelResults = () => {
           A LightGBM gradient boosting model trained with 5-fold cross-validation,
           predicting <code className="bg-[#fff9e6] px-1 rounded">log1p(price)</code>.
           All metrics reported in original dollar space on out-of-fold predictions.
+          Note: only {modelResults.n_samples.toLocaleString()} samples had complete
+          feature data (BuildingArea and YearBuilt have high missingness).
         </p>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-          <StatCard label="R² Score" value={formatR2(overall.r2)} />
+          <StatCard label="R\u00B2 Score" value={formatR2(overall.r2)} />
           <StatCard label="MAE" value={formatPriceFull(overall.mae)} />
           <StatCard label="Median AE" value={formatPriceFull(overall.median_ae)} />
           <StatCard label="RMSE" value={formatPriceFull(overall.rmse)} />
@@ -84,7 +88,7 @@ export const ModelResults = () => {
                 <th className="px-2 py-2 text-xs font-semibold text-[#6b6b6b]">Fold</th>
                 <th className="px-2 py-2 text-right text-xs font-semibold text-[#6b6b6b]">MAE</th>
                 <th className="px-2 py-2 text-right text-xs font-semibold text-[#6b6b6b]">RMSE</th>
-                <th className="px-2 py-2 text-right text-xs font-semibold text-[#6b6b6b]">R²</th>
+                <th className="px-2 py-2 text-right text-xs font-semibold text-[#6b6b6b]">R\u00B2</th>
                 <th className="px-2 py-2 text-right text-xs font-semibold text-[#6b6b6b]">Trees</th>
               </tr>
             </thead>
@@ -296,19 +300,19 @@ export const ModelResults = () => {
           ]}
           layout={{
             ...PLOTLY_LAYOUT,
-            margin: { ...PLOTLY_LAYOUT.margin, l: 180 },
+            margin: { ...PLOTLY_LAYOUT.margin, l: 160 },
             xaxis: { ...PLOTLY_LAYOUT.xaxis, title: "Importance (gain)" },
             title: { text: "LightGBM Feature Importance", font: { size: 15 } },
           }}
           config={PLOTLY_CONFIG}
           useResizeHandler
           className="w-full"
-          style={{ height: 500 }}
+          style={{ height: 550 }}
         />
         <p className="text-sm text-[#6b6b6b] mt-3">
-          <strong>Distance from CBD</strong> dominates, followed by suburb
-          longitude, property size, and suburb income. Macroeconomic features
-          (cash rate, inflation index) capture temporal price trends.
+          <strong>Building Area</strong> dominates, followed by distance from CBD
+          and geographic coordinates (latitude/longitude). Year built and land size
+          also contribute significantly.
         </p>
       </Card>
     </Section>

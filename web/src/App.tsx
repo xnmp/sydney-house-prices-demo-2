@@ -89,7 +89,7 @@ const AppContent = () => {
         <Correlations />
         <ModelResults />
         <footer className="text-center text-xs text-[#6b6b6b] py-8 border-t border-[#e6d9a8]">
-          Sydney House Prices EDA · Domain Properties Dataset · Built with React
+          Melbourne House Prices EDA · Melbourne Housing Dataset · Built with React
           + Plotly.js
         </footer>
       </main>

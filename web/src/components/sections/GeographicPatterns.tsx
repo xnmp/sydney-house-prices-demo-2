@@ -14,11 +14,11 @@ export const GeographicPatterns = () => {
   const suburbStats = useMemo(() => {
     const map = new Map<string, number[]>();
     for (const r of data) {
-      const arr = map.get(r.suburb) ?? [];
-      arr.push(r.price);
-      map.set(r.suburb, arr);
+      const arr = map.get(r.Suburb) ?? [];
+      arr.push(r.Price);
+      map.set(r.Suburb, arr);
     }
-    const stats = [...map.entries()]
+    return [...map.entries()]
       .filter(([, p]) => p.length >= 10)
       .map(([suburb, prices]) => {
         const sorted = [...prices].sort((a, b) => a - b);
@@ -29,12 +29,16 @@ export const GeographicPatterns = () => {
         };
       })
       .sort((a, b) => b.median - a.median);
-    return stats;
   }, [data]);
 
   const filteredData = useMemo(
-    () => (showOutliers ? data : data.filter((r) => r.price <= 10_000_000)),
+    () => (showOutliers ? data : data.filter((r) => r.Price <= 5_000_000)),
     [data, showOutliers]
+  );
+
+  const geoData = useMemo(
+    () => data.filter((r) => r.Latitude != null && r.Longtitude != null),
+    [data]
   );
 
   return (
@@ -58,8 +62,8 @@ export const GeographicPatterns = () => {
           <Plot
             data={[
               {
-                x: filteredData.map((r) => r.km_from_cbd),
-                y: filteredData.map((r) => r.price),
+                x: filteredData.filter((r) => r.Distance != null).map((r) => r.Distance),
+                y: filteredData.filter((r) => r.Distance != null).map((r) => r.Price),
                 type: "scattergl",
                 mode: "markers",
                 marker: { size: 3, color: CHART_COLORS[0], opacity: 0.3 },
@@ -86,19 +90,19 @@ export const GeographicPatterns = () => {
           <Plot
             data={[
               {
-                x: data.map((r) => r.suburb_lng),
-                y: data.map((r) => r.suburb_lat),
+                x: geoData.map((r) => r.Longtitude),
+                y: geoData.map((r) => r.Latitude),
                 type: "scattergl",
                 mode: "markers",
                 marker: {
                   size: 4,
-                  color: data.map((r) => Math.log10(r.price)),
+                  color: geoData.map((r) => Math.log10(r.Price)),
                   colorscale: "YlOrBr",
-                  colorbar: { title: "log₁₀($)", thickness: 15 },
+                  colorbar: { title: "log\u2081\u2080($)", thickness: 15 },
                   opacity: 0.4,
                 },
-                text: data.map(
-                  (r) => `${r.suburb}<br>${formatPriceFull(r.price)}`
+                text: geoData.map(
+                  (r) => `${r.Suburb}<br>${formatPriceFull(r.Price)}`
                 ),
                 hovertemplate: "%{text}<extra></extra>",
               },
@@ -170,12 +174,12 @@ export const GeographicPatterns = () => {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <StatCard
             label="Priciest Suburb"
-            value={suburbStats[0]?.suburb ?? "–"}
+            value={suburbStats[0]?.suburb ?? "\u2013"}
             subtitle={formatPriceFull(suburbStats[0]?.median ?? 0)}
           />
           <StatCard
             label="Most Affordable"
-            value={suburbStats[suburbStats.length - 1]?.suburb ?? "–"}
+            value={suburbStats[suburbStats.length - 1]?.suburb ?? "\u2013"}
             subtitle={formatPriceFull(suburbStats[suburbStats.length - 1]?.median ?? 0)}
           />
           <StatCard

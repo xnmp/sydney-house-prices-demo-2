@@ -1,21 +1,26 @@
 export interface PropertyRow {
-  price: number;
-  date_sold: Date;
-  suburb: string;
-  num_bath: number | null;
-  num_bed: number | null;
-  num_parking: number;
-  property_size: number | null;
-  type: string;
-  suburb_population: number;
-  suburb_median_income: number;
-  suburb_sqkm: number;
-  suburb_lat: number;
-  suburb_lng: number;
-  suburb_elevation: number;
-  cash_rate: number;
-  property_inflation_index: number;
-  km_from_cbd: number;
+  Suburb: string;
+  Address: string;
+  Rooms: number;
+  Type: string;
+  Method: string;
+  SellerG: string;
+  Date: Date;
+  Distance: number | null;
+  Postcode: number | null;
+  Bedroom: number | null;
+  Bathroom: number | null;
+  Car: number | null;
+  Landsize: number | null;
+  BuildingArea: number | null;
+  YearBuilt: number | null;
+  CouncilArea: string;
+  Latitude: number | null;
+  Longtitude: number | null;
+  Regionname: string;
+  Propertycount: number | null;
+  ParkingArea: string;
+  Price: number;
 }
 
 export interface FoldMetric {

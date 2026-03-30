@@ -31,12 +31,12 @@ export const binNumeric = (
   });
 };
 
-export const CBD_DISTANCE_BINS: [string, number, number][] = [
-  ["0–10 km", 0, 10],
+export const DISTANCE_BINS: [string, number, number][] = [
+  ["0–5 km", 0, 5],
+  ["5–10 km", 5, 10],
   ["10–20 km", 10, 20],
   ["20–30 km", 20, 30],
-  ["30–50 km", 30, 50],
-  ["50+ km", 50, Infinity],
+  ["30+ km", 30, Infinity],
 ];
 
 export const BEDROOM_BINS: [string, number, number][] = [
@@ -78,33 +78,41 @@ export const GROUP_BY_OPTIONS: GroupByOption[] = [
   },
   {
     label: "Property Type",
-    key: "type",
-    getGroups: (data) => bucketColumn(data, "type", 8),
+    key: "Type",
+    getGroups: (data) => data.map((r) => {
+      const labels: Record<string, string> = { h: "House", t: "Townhouse", u: "Unit" };
+      return labels[r.Type] ?? r.Type;
+    }),
+  },
+  {
+    label: "Region",
+    key: "Regionname",
+    getGroups: (data) => bucketColumn(data, "Regionname", 8),
   },
   {
     label: "Bedrooms",
-    key: "num_bed",
-    getGroups: (data) => binNumeric(data, "num_bed", BEDROOM_BINS),
+    key: "Bedroom",
+    getGroups: (data) => binNumeric(data, "Bedroom", BEDROOM_BINS),
   },
   {
     label: "Bathrooms",
-    key: "num_bath",
-    getGroups: (data) => binNumeric(data, "num_bath", BATHROOM_BINS),
+    key: "Bathroom",
+    getGroups: (data) => binNumeric(data, "Bathroom", BATHROOM_BINS),
   },
   {
     label: "Distance from CBD",
-    key: "km_from_cbd",
-    getGroups: (data) => binNumeric(data, "km_from_cbd", CBD_DISTANCE_BINS),
+    key: "Distance",
+    getGroups: (data) => binNumeric(data, "Distance", DISTANCE_BINS),
   },
   {
     label: "Sale Year",
     key: "sale_year",
-    getGroups: (data) => data.map((r) => String(r.date_sold.getFullYear())),
+    getGroups: (data) => data.map((r) => String(r.Date.getFullYear())),
   },
   {
     label: "Suburb (Top 10)",
-    key: "suburb",
-    getGroups: (data) => bucketColumn(data, "suburb", 10),
+    key: "Suburb",
+    getGroups: (data) => bucketColumn(data, "Suburb", 10),
   },
 ];
 
@@ -126,7 +134,12 @@ export const computeCorrelationMatrix = (
       for (let k = 0; k < n; k++) {
         const vi = getField(data[k], columns[i]) as number;
         const vj = getField(data[k], columns[j]) as number;
-        if (vi != null && vj != null) validPairs.push([vi, vj]);
+        if (vi != null && vj != null && !isNaN(vi) && !isNaN(vj))
+          validPairs.push([vi, vj]);
+      }
+      if (validPairs.length < 2) {
+        row.push(0);
+        continue;
       }
       const mi = validPairs.reduce((a, [v]) => a + v, 0) / validPairs.length;
       const mj = validPairs.reduce((a, [, v]) => a + v, 0) / validPairs.length;
