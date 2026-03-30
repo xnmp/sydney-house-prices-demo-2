@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import Plot from "react-plotly.js";
+import Plot from "../Plot";
 import { useData } from "../../context/DataContext";
 import { Card } from "../layout/Card";
 import { StatCard } from "../layout/StatCard";
