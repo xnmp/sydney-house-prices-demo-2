@@ -1,3 +1,9 @@
+"""LightGBM regression model for Melbourne housing prices.
+
+5-fold CV with log-transformed target, reports metrics in original scale.
+Saves results to model_results.json for dashboard consumption.
+"""
+
 import json
 import pandas as pd
 import numpy as np
@@ -8,32 +14,37 @@ from pathlib import Path
 
 
 def load_and_prepare() -> tuple[pd.DataFrame, pd.Series, list[str]]:
-    df = pd.read_csv("data/domain_properties_clean.csv")
-    df["date_sold"] = pd.to_datetime(df["date_sold"], dayfirst=True)
+    df = pd.read_csv("data/Melbourne_housing_clean.csv")
+    df["Date"] = pd.to_datetime(df["Date"], format="%d/%m/%Y")
 
     # Feature engineering
-    df["sale_year"] = df["date_sold"].dt.year
-    df["sale_month"] = df["date_sold"].dt.month
-    df["price_per_sqm_suburb"] = df["suburb_median_income"] / df["suburb_sqkm"]
-    df["bed_bath_ratio"] = df["num_bed"] / df["num_bath"].replace(0, np.nan)
+    df["sale_year"] = df["Date"].dt.year
+    df["sale_month"] = df["Date"].dt.month
+    df["sale_quarter"] = df["Date"].dt.quarter
 
-    # Encode property type
-    df["type_encoded"] = df["type"].astype("category").cat.codes
+    # Encode categoricals
+    df["type_encoded"] = df["Type"].astype("category").cat.codes
+    df["region_encoded"] = df["Regionname"].astype("category").cat.codes
+    df["method_encoded"] = df["Method"].astype("category").cat.codes
+
+    # Domain ratios
+    df["bed_bath_ratio"] = df["Bedroom"] / df["Bathroom"].replace(0, np.nan)
+    df["building_land_ratio"] = df["BuildingArea"] / df["Landsize"].replace(0, np.nan)
+    df["rooms_per_car"] = df["Rooms"] / df["Car"].replace(0, np.nan)
 
     features = [
-        "num_bath", "num_bed", "num_parking", "property_size",
-        "suburb_population", "suburb_median_income", "suburb_sqkm",
-        "suburb_lat", "suburb_lng", "suburb_elevation",
-        "cash_rate", "property_inflation_index", "km_from_cbd",
-        "type_encoded", "sale_year", "sale_month",
-        "price_per_sqm_suburb", "bed_bath_ratio",
+        "Rooms", "Distance", "Bedroom", "Bathroom", "Car",
+        "Landsize", "BuildingArea", "YearBuilt",
+        "Latitude", "Longtitude", "Propertycount",
+        "type_encoded", "region_encoded", "method_encoded",
+        "sale_year", "sale_month", "sale_quarter",
+        "bed_bath_ratio", "building_land_ratio", "rooms_per_car",
     ]
 
-    # Drop rows with NaN in features or target
-    df = df.dropna(subset=features + ["price"])
+    df = df.dropna(subset=features + ["Price"])
 
     X = df[features]
-    y = np.log1p(df["price"])  # log-transform target
+    y = np.log1p(df["Price"])  # log-transform (skew > 2)
 
     return X, y, features
 
@@ -95,7 +106,7 @@ def train_and_evaluate() -> dict:
 
     importances /= kf.n_splits
     feature_importance = sorted(
-        zip(features, importances), key=lambda x: x[1], reverse=True
+        zip(features, importances.tolist()), key=lambda x: x[1], reverse=True
     )
 
     # Overall OOF metrics
@@ -103,15 +114,14 @@ def train_and_evaluate() -> dict:
     oof_price = np.expm1(oof_preds)
     overall = {
         "mae": mean_absolute_error(y_price, oof_price),
-        "rmse": np.sqrt(mean_squared_error(y_price, oof_price)),
+        "rmse": float(np.sqrt(mean_squared_error(y_price, oof_price))),
         "r2": r2_score(y_price, oof_price),
-        "mape": np.mean(np.abs((y_price - oof_price) / y_price)) * 100,
-        "median_ae": np.median(np.abs(y_price - oof_price)),
+        "mape": float(np.mean(np.abs((y_price - oof_price) / y_price)) * 100),
+        "median_ae": float(np.median(np.abs(y_price - oof_price))),
     }
 
     # Residual analysis
-    residuals = (y_price - oof_price).values
-    abs_errors = np.abs(residuals)
+    abs_errors = np.abs(y_price - oof_price)
     error_percentiles = {
         f"p{p}": float(np.percentile(abs_errors, p))
         for p in [50, 75, 90, 95, 99]
