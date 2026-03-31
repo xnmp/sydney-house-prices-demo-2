@@ -4,7 +4,7 @@ export function SlideBackground({ image }: { image: string }) {
   return (
     <motion.div
       initial={{ opacity: 0 }}
-      animate={{ opacity: 0.12 }}
+      animate={{ opacity: 0.55 }}
       transition={{ duration: 1.5 }}
       className="absolute inset-0 pointer-events-none z-0"
     >
