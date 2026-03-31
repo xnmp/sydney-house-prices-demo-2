@@ -47,6 +47,16 @@ function SkillsIntro() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.9 }}
+        className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sol-red/10 border border-sol-red/20 text-sol-red text-sm font-medium"
+      >
+        <Radio className="w-3.5 h-3.5 animate-pulse" />
+        DEMO &mdash; turn our pipeline into a skill, then talk through anatomy while it runs
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.1 }}
         className="w-full max-w-2xl p-6 rounded-2xl bg-white/80 border border-sol-base2 shadow-lg"
       >
         <h3 className="font-semibold text-sol-base03 mb-3">Skills are...</h3>
