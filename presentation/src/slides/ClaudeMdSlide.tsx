@@ -1,16 +1,41 @@
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { SlideProps } from '../App'
+import { FileText, ArrowRight, RefreshCw, Radio } from 'lucide-react'
+
+function TypingCode({ lines, delay = 0 }: { lines: string[]; delay?: number }) {
+  const [visibleLines, setVisibleLines] = useState(0)
+  useEffect(() => {
+    setVisibleLines(0)
+    const timers = lines.map((_, i) =>
+      setTimeout(() => setVisibleLines(i + 1), delay + i * 400)
+    )
+    return () => timers.forEach(clearTimeout)
+  }, [lines, delay])
+
+  return (
+    <>
+      {lines.slice(0, visibleLines).map((line, i) => (
+        <motion.div
+          key={i}
+          initial={{ opacity: 0, x: -5 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.15 }}
+        >
+          {line}
+        </motion.div>
+      ))}
+      {visibleLines < lines.length && (
+        <span className="cursor-blink text-sol-violet">|</span>
+      )}
+    </>
+  )
+}
 
 function DRYAnalogy() {
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="flex flex-col items-center gap-10 max-w-4xl"
-    >
-      <h2 className="text-4xl font-bold text-sol-base03">
-        The DRY Principle — for Prompts
-      </h2>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center gap-8 max-w-4xl">
+      <h2 className="text-4xl font-bold text-sol-base03">The DRY Principle &mdash; for Prompts</h2>
 
       <div className="grid grid-cols-2 gap-8 w-full">
         {/* Code DRY */}
@@ -21,13 +46,21 @@ function DRYAnalogy() {
           className="p-6 rounded-2xl bg-white/80 border border-sol-base2 shadow-lg"
         >
           <div className="text-sm font-semibold text-sol-blue mb-3 uppercase tracking-wide">In Code</div>
-          <div className="font-mono text-sm bg-sol-base03 text-sol-base1 rounded-lg p-4 mb-4">
-            <div className="text-sol-base01">{'// Repeated logic?'}</div>
-            <div className="text-sol-green">{'→ Extract a function'}</div>
+          <div className="font-mono text-sm rounded-lg p-4 mb-4 bg-sol-base2 text-sol-base01 border border-sol-base1/20">
+            <TypingCode
+              delay={500}
+              lines={[
+                '// Before: repeated logic',
+                'if (price > 1000000) format("$" + price/1e6 + "M")',
+                'if (price > 1000000) format("$" + price/1e6 + "M")',
+                '',
+                '// After: extract a function',
+                'const formatPrice = (p) =>',
+                '  p > 1e6 ? `$${(p/1e6).toFixed(1)}M` : `$${p}`',
+              ]}
+            />
           </div>
-          <p className="text-sol-base01 text-sm">
-            Repeated logic leads to a helper function. You wouldn't copy-paste the same code everywhere.
-          </p>
+          <p className="text-sol-base01 text-sm">Repeated logic leads to a helper function.</p>
         </motion.div>
 
         {/* Prompt DRY */}
@@ -38,13 +71,22 @@ function DRYAnalogy() {
           className="p-6 rounded-2xl bg-white/80 border border-cba-yellow/30 shadow-lg cba-glow"
         >
           <div className="text-sm font-semibold text-cba-gold mb-3 uppercase tracking-wide">In Prompts</div>
-          <div className="font-mono text-sm bg-sol-base03 text-sol-base1 rounded-lg p-4 mb-4">
-            <div className="text-sol-base01">{'// Repeated instruction?'}</div>
-            <div className="text-cba-yellow">{'→ Add to Claude.md'}</div>
+          <div className="font-mono text-sm rounded-lg p-4 mb-4 bg-sol-base2 text-sol-base01 border border-cba-yellow/20">
+            <TypingCode
+              delay={1200}
+              lines={[
+                '// Before: repeated instruction',
+                '> please git commit',
+                '> please git commit',
+                '> please git commit!',
+                '',
+                '// After: add to CLAUDE.md',
+                'Commit after every meaningful change.',
+              ]}
+            />
           </div>
           <p className="text-sol-base01 text-sm">
-            Repeated prompts lead to including it in <code className="text-sol-violet">Claude.md</code>.
-            Like "please git commit" — say it once, not every time.
+            Repeated prompts? Add it to <code className="text-sol-violet font-semibold">CLAUDE.md</code>.
           </p>
         </motion.div>
       </div>
@@ -54,59 +96,101 @@ function DRYAnalogy() {
 
 function WhatIsClaudeMd() {
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="flex flex-col items-center gap-8 max-w-3xl"
-    >
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center gap-8 max-w-3xl">
       <h2 className="text-4xl font-bold text-sol-base03">
-        What is <span className="font-mono text-sol-violet">Claude.md</span>?
+        What is <span className="font-mono text-sol-violet">CLAUDE.md</span>?
       </h2>
 
+      <div className="flex gap-6 w-full">
+        {/* Directory structure animation */}
+        <motion.div
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.3 }}
+          className="w-56 shrink-0"
+        >
+          <div className="rounded-xl bg-sol-base2 border border-sol-base1/20 p-4 font-mono text-sm text-sol-base01">
+            <div className="font-semibold text-sol-base03 mb-2">my-project/</div>
+            {[
+              { name: 'CLAUDE.md', highlight: true, delay: 0.5 },
+              { name: 'data/', highlight: false, delay: 0.7 },
+              { name: 'src/', highlight: false, delay: 0.8 },
+              { name: 'pyproject.toml', highlight: false, delay: 0.9 },
+            ].map((item) => (
+              <motion.div
+                key={item.name}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: item.delay }}
+                className={`ml-4 py-0.5 ${item.highlight ? 'text-sol-violet font-bold' : ''}`}
+              >
+                {item.highlight ? <FileText className="w-3.5 h-3.5 inline mr-1 -mt-0.5" /> : <span className="mr-1">  </span>}
+                {item.name}
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Explanation */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+          className="flex-1 p-6 rounded-2xl bg-white/80 border border-sol-base2 shadow-lg"
+        >
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cba-yellow to-cba-gold flex items-center justify-center">
+              <FileText className="w-6 h-6 text-sol-base03" />
+            </div>
+            <p className="text-lg text-sol-base03 font-medium">
+              Loaded at the start of <span className="font-bold">every session</span>.
+            </p>
+          </div>
+          <ul className="space-y-2.5 text-sol-base01">
+            {[
+              'Instructions persist across conversations',
+              'Lives in your project root \u2014 version controlled',
+              'Changes require a session restart',
+              'The single most impactful config you can set',
+            ].map((item, i) => (
+              <motion.li
+                key={i}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.6 + i * 0.12 }}
+                className="flex items-start gap-2"
+              >
+                <span className="text-cba-yellow mt-0.5">
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </span>
+                {item}
+              </motion.li>
+            ))}
+          </ul>
+        </motion.div>
+      </div>
+
+      {/* File content animation */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
-        className="w-full p-8 rounded-2xl bg-white/80 border border-sol-base2 shadow-lg"
+        transition={{ delay: 1.2 }}
+        className="w-full rounded-xl border border-sol-base1/20 overflow-hidden"
       >
-        <div className="flex items-start gap-6">
-          <div className="shrink-0 w-16 h-16 rounded-2xl bg-gradient-to-br from-cba-yellow to-cba-gold flex items-center justify-center text-2xl font-bold text-sol-base03 font-mono">
-            .md
-          </div>
-          <div>
-            <p className="text-lg text-sol-base03 font-medium mb-4">
-              A markdown file that gets loaded at the start of <span className="font-semibold">every session</span>.
-            </p>
-            <ul className="space-y-3 text-sol-base01">
-              <li className="flex items-start gap-2">
-                <span className="text-cba-yellow mt-0.5">●</span>
-                Instructions persist across conversations
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-cba-yellow mt-0.5">●</span>
-                Lives in your project root — version controlled
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-cba-yellow mt-0.5">●</span>
-                Changes require a session restart to take effect
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-cba-yellow mt-0.5">●</span>
-                The single most impactful thing you can configure
-              </li>
-            </ul>
-          </div>
+        <div className="bg-sol-base3 px-4 py-2 text-xs font-mono text-sol-base01 border-b border-sol-base1/20 flex items-center gap-2">
+          <RefreshCw className="w-3 h-3" />
+          CLAUDE.md
         </div>
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.6 }}
-        className="flex items-center gap-2 text-sm text-sol-base01"
-      >
-        <span className="w-2 h-2 rounded-full bg-sol-green" />
-        Demo: add "git commit" rule, then quit & resume
+        <div className="bg-sol-base2 p-4 font-mono text-sm text-sol-base01">
+          <TypingCode
+            delay={1500}
+            lines={[
+              '# Project Instructions',
+              '',
+              'Commit after every meaningful change.',
+            ]}
+          />
+        </div>
       </motion.div>
     </motion.div>
   )
@@ -114,22 +198,16 @@ function WhatIsClaudeMd() {
 
 function DemoBackground() {
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="flex flex-col items-center gap-6"
-    >
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center gap-6">
       <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sol-red/10 border border-sol-red/20 text-sol-red text-sm font-medium">
-        <span className="w-2 h-2 rounded-full bg-sol-red animate-pulse" />
+        <Radio className="w-3.5 h-3.5 animate-pulse" />
         LIVE DEMO
       </div>
-      <h2 className="text-4xl font-bold text-sol-base03">
-        Claude.md in Action
-      </h2>
+      <h2 className="text-4xl font-bold text-sol-base03">Claude.md in Action</h2>
       <div className="max-w-lg text-center space-y-3 text-sol-base01">
         <p>1. Open Claude.md and add the git commit rule</p>
         <p>2. Quit and resume Claude Code</p>
-        <p>3. Prompt: <code className="px-2 py-0.5 rounded bg-sol-base2 text-sol-violet text-sm">"make the report CBA light themed"</code></p>
+        <p>3. Prompt: <code className="px-2 py-0.5 rounded bg-sol-base2 text-sol-violet text-sm border border-sol-base1/20">"make the report CBA light themed"</code></p>
         <p>4. Verify the auto-commit happened</p>
       </div>
     </motion.div>

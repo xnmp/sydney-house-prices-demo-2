@@ -1,39 +1,59 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import type { SlideProps } from '../App'
+import { Home, Bed, Bath, Ruler, Waves, TreePine, Wrench } from 'lucide-react'
 
 interface HouseCard {
   title: string
   location: string
   description: string
-  features: string[]
-  imageGradient: string
-  emoji: string
+  features: { icon: typeof Home; label: string }[]
+  image: string
+  fallbackGradient: string
+  price: string
 }
 
 const houses: HouseCard[] = [
   {
-    title: 'Castle Hill McMansion',
-    location: 'Castle Hill, NSW 2154',
-    description: '5-bedroom luxury home on 850m² with pool, home cinema, and triple garage.',
-    features: ['5 Bed', '4 Bath', '850m²', 'Pool'],
-    imageGradient: 'from-sol-blue/20 via-sol-cyan/10 to-sol-green/20',
-    emoji: '🏰',
+    title: 'Castle Hill Mansion',
+    location: '142B Castle Hill Road, Castle Hill NSW 2154',
+    description: '6-bedroom luxury home on 2,000m\u00b2 with mosaic-tiled heated pool, tennis court, gym, and 6-car garage. Views to the Blue Mountains.',
+    features: [
+      { icon: Bed, label: '6 Bed' },
+      { icon: Bath, label: '4 Bath' },
+      { icon: Ruler, label: '2,000m\u00b2' },
+      { icon: TreePine, label: 'Pool + Tennis' },
+    ],
+    image: '/images/house-castle-hill.png',
+    fallbackGradient: 'from-sol-blue/15 via-sol-cyan/8 to-sol-green/15',
+    price: '$3,400,000',
   },
   {
-    title: 'Mosman Studio',
-    location: 'Mosman, NSW 2088',
-    description: 'Compact studio apartment with harbour glimpses. Walking distance to Balmoral Beach.',
-    features: ['Studio', '1 Bath', '32m²', 'Views'],
-    imageGradient: 'from-sol-cyan/20 via-sol-blue/10 to-sol-violet/20',
-    emoji: '🌊',
+    title: 'Mosman Apartment',
+    location: '13/114 Spit Road, Mosman NSW 2088',
+    description: 'Compact 1-bedroom apartment near Balmoral Beach. Walking distance to shops and ferry. Harbour area living at entry level.',
+    features: [
+      { icon: Bed, label: '1 Bed' },
+      { icon: Bath, label: '1 Bath' },
+      { icon: Ruler, label: '~45m\u00b2' },
+      { icon: Waves, label: 'Near harbour' },
+    ],
+    image: '/images/house-mosman.png',
+    fallbackGradient: 'from-sol-cyan/15 via-sol-blue/8 to-sol-violet/15',
+    price: '$680,000',
   },
   {
     title: 'Newtown Terrace',
-    location: 'Newtown, NSW 2042',
-    description: 'Run-down Victorian terrace needing full renovation. Original features intact.',
-    features: ['2 Bed', '1 Bath', '95m²', 'Fixer-upper'],
-    imageGradient: 'from-sol-orange/20 via-sol-yellow/10 to-sol-red/20',
-    emoji: '🏚️',
+    location: 'Camden Street, Newtown NSW 2042',
+    description: 'Stripped-down Victorian terrace needing full renovation. No functioning roof when sold. Original period features beneath the decay.',
+    features: [
+      { icon: Bed, label: '2 Bed' },
+      { icon: Bath, label: '1 Bath' },
+      { icon: Ruler, label: '~95m\u00b2' },
+      { icon: Wrench, label: 'Fixer-upper' },
+    ],
+    image: '/images/house-newtown.png',
+    fallbackGradient: 'from-sol-orange/15 via-sol-yellow/8 to-sol-red/15',
+    price: '$1,640,000',
   },
 ]
 
@@ -46,10 +66,20 @@ function HouseCardComponent({ house, index }: { house: HouseCard; index: number 
       className="w-full max-w-2xl"
     >
       <div className="bg-white/80 rounded-2xl border border-sol-base2 shadow-xl overflow-hidden cba-glow">
-        {/* Image placeholder */}
-        <div className={`h-56 bg-gradient-to-br ${house.imageGradient} flex items-center justify-center relative`}>
-          <span className="text-8xl">{house.emoji}</span>
-          <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-white/90 text-xs font-semibold text-sol-base01">
+        {/* Property image */}
+        <div className="h-56 relative overflow-hidden">
+          <img
+            src={house.image}
+            alt={house.title}
+            className="w-full h-full object-cover"
+            onError={(e) => {
+              const el = e.target as HTMLImageElement
+              el.style.display = 'none'
+              el.parentElement!.classList.add('bg-gradient-to-br', ...house.fallbackGradient.split(' '))
+            }}
+          />
+          <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-white/90 text-xs font-semibold text-sol-base01 flex items-center gap-1.5">
+            <Home className="w-3 h-3" />
             Property #{index + 1}
           </div>
         </div>
@@ -62,20 +92,24 @@ function HouseCardComponent({ house, index }: { house: HouseCard; index: number 
 
           {/* Features */}
           <div className="flex gap-3 mt-4">
-            {house.features.map((feat, i) => (
-              <motion.span
-                key={i}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.3 + i * 0.1 }}
-                className="px-3 py-1 rounded-lg bg-sol-base2/60 text-sm font-medium text-sol-base01"
-              >
-                {feat}
-              </motion.span>
-            ))}
+            {house.features.map((feat, i) => {
+              const Icon = feat.icon
+              return (
+                <motion.span
+                  key={i}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.3 + i * 0.1 }}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sol-base2/60 text-sm font-medium text-sol-base01"
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  {feat.label}
+                </motion.span>
+              )
+            })}
           </div>
 
-          {/* Price guess prompt */}
+          {/* Guess prompt */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -83,10 +117,10 @@ function HouseCardComponent({ house, index }: { house: HouseCard; index: number 
             className="mt-6 p-4 rounded-xl bg-cba-yellow/10 border border-cba-yellow/30"
           >
             <p className="text-center font-semibold text-sol-base03">
-              💰 What do you think this sold for?
+              What do you think this sold for?
             </p>
             <p className="text-center text-sm text-sol-base00 mt-1">
-              Submit your guess in the chat!
+              Submit your guess on Slido!
             </p>
           </motion.div>
         </div>
@@ -111,9 +145,9 @@ export function IcebreakerSlide({ subSlide }: SlideProps) {
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: 'spring', stiffness: 200, damping: 15 }}
-              className="text-7xl mb-6"
+              className="mb-6"
             >
-              🏠
+              <Home className="w-20 h-20 text-cba-gold mx-auto" strokeWidth={1.5} />
             </motion.div>
             <h2 className="text-5xl font-bold text-sol-base03 mb-4">
               House Price Guessing Game
@@ -130,10 +164,10 @@ export function IcebreakerSlide({ subSlide }: SlideProps) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.8 }}
-              className="mt-8 inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-cba-yellow/15 border border-cba-yellow/30 text-sol-base01"
+              className="mt-8 inline-flex items-center gap-3 px-6 py-3 rounded-xl bg-cba-yellow/15 border border-cba-yellow/30 text-sol-base01"
             >
-              <span className="animate-pulse">📱</span>
-              Join at the URL in the chat to submit your guesses
+              <div className="w-2 h-2 rounded-full bg-sol-green animate-pulse" />
+              Join on Slido to submit your guesses
             </motion.div>
           </motion.div>
         )}

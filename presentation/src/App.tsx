@@ -22,14 +22,14 @@ interface SlideConfig {
 }
 
 const slides: SlideConfig[] = [
-  { component: WaitingSlide, subSlideCount: 1, label: 'Welcome' },
+  { component: WaitingSlide, subSlideCount: 5, label: 'Welcome' },
   { component: OutlineSlide, subSlideCount: 8, label: 'Outline' },
   { component: IcebreakerSlide, subSlideCount: 4, label: 'Icebreaker' },
   { component: LiveCodingSlide, subSlideCount: 1, label: 'Live Coding' },
   { component: ClaudeMdSlide, subSlideCount: 3, label: 'Claude.md' },
   { component: AnatomySlide, subSlideCount: 4, label: 'Anatomy' },
   { component: SkillsSlide, subSlideCount: 3, label: 'Skills' },
-  { component: BridgeSlide, subSlideCount: 4, label: 'Bridges' },
+  { component: BridgeSlide, subSlideCount: 5, label: 'Bridges' },
   { component: HooksSlide, subSlideCount: 4, label: 'Hooks' },
   { component: PowerUserSlide, subSlideCount: 1, label: 'Power User' },
 ]
@@ -82,7 +82,6 @@ export default function App() {
   const currentConfig = slides[currentSlide]
   const SlideComponent = currentConfig.component
 
-  // Calculate global progress
   let progressSubSlides = 0
   for (let i = 0; i < currentSlide; i++) {
     progressSubSlides += slides[i].subSlideCount
@@ -92,10 +91,8 @@ export default function App() {
 
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-sol-base3">
-      {/* Subtle dot grid background */}
       <div className="absolute inset-0 dot-grid pointer-events-none" />
 
-      {/* Slide content */}
       <AnimatePresence mode="wait" custom={direction}>
         <motion.div
           key={currentSlide}
@@ -119,7 +116,7 @@ export default function App() {
         />
       </div>
 
-      {/* Slide indicator */}
+      {/* Slide dots */}
       <div className="absolute bottom-3 right-6 flex items-center gap-2">
         {slides.map((s, i) => (
           <button

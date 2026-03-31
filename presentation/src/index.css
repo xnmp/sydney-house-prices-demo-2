@@ -40,19 +40,16 @@ html, body, #root {
   color: var(--color-sol-base03);
 }
 
-/* Custom scrollbar */
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--color-sol-base1); border-radius: 2px; }
 
-/* Dot grid background pattern */
 .dot-grid {
   background-image: radial-gradient(circle, var(--color-sol-base1) 0.5px, transparent 0.5px);
   background-size: 24px 24px;
-  opacity: 0.3;
+  opacity: 0.15;
 }
 
-/* Terminal cursor blink */
 @keyframes blink {
   0%, 50% { opacity: 1; }
   51%, 100% { opacity: 0; }
@@ -61,23 +58,14 @@ html, body, #root {
   animation: blink 1s step-end infinite;
 }
 
-/* Spinner animation for Claude thinking */
-@keyframes spin-dots {
-  0% { content: '⠋'; }
-  8% { content: '⠙'; }
-  16% { content: '⠹'; }
-  24% { content: '⠸'; }
-  32% { content: '⠼'; }
-  40% { content: '⠴'; }
-  48% { content: '⠦'; }
-  56% { content: '⠧'; }
-  64% { content: '⠇'; }
-  72% { content: '⠏'; }
-  80% { content: '⠋'; }
-  100% { content: '⠋'; }
+@keyframes pulse-slow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+.animate-pulse-slow {
+  animation: pulse-slow 3s ease-in-out infinite;
 }
 
-/* Gradient text utility */
 .gradient-text {
   background: linear-gradient(135deg, var(--color-cba-yellow) 0%, var(--color-sol-orange) 100%);
   -webkit-background-clip: text;
@@ -85,18 +73,21 @@ html, body, #root {
   background-clip: text;
 }
 
-/* Glow effect */
 .cba-glow {
-  box-shadow: 0 0 20px rgba(255, 204, 0, 0.15), 0 0 60px rgba(255, 204, 0, 0.05);
+  box-shadow: 0 0 20px rgba(255, 204, 0, 0.12), 0 0 60px rgba(255, 204, 0, 0.04);
 }
 
-/* Shimmer animation */
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
 .shimmer {
-  background: linear-gradient(90deg, transparent, rgba(255, 204, 0, 0.1), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 204, 0, 0.08), transparent);
   background-size: 200% 100%;
   animation: shimmer 3s ease-in-out infinite;
 }
+
+/* Illustration placeholder gradients */
+.illust-gradient-1 { background: linear-gradient(135deg, #eee8d5 0%, #d6cdb7 30%, #FFCC0020 70%, #eee8d5 100%); }
+.illust-gradient-2 { background: linear-gradient(135deg, #eee8d5 0%, #268bd220 40%, #2aa19820 70%, #eee8d5 100%); }
+.illust-gradient-3 { background: linear-gradient(135deg, #eee8d5 0%, #859900 20 40%, #b5890020 70%, #eee8d5 100%); }
