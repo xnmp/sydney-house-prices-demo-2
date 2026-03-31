@@ -67,19 +67,19 @@ function DRYAnalogy() {
         <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }}
           className="p-6 rounded-2xl bg-white/80 border border-sol-base2 shadow-lg">
           <div className="text-sm font-semibold text-sol-blue mb-3 uppercase tracking-wide">In Code</div>
-          <div className="font-mono text-sm rounded-lg p-4 mb-4 bg-sol-base2 text-sol-base01 border border-sol-base1/20 leading-relaxed">
+          <div className="font-mono text-xs rounded-lg p-4 mb-4 bg-sol-base2 text-sol-base01 border border-sol-base1/20 leading-relaxed">
             <TypingLines delay={500} lines={[
               '# Before: repeated logic',
               'if price > 1_000_000:',
-              '    return "$" + str(price/1e6) + "M"',
+              '\u00A0\u00A0\u00A0\u00A0return "$" + str(price/1e6) + "M"',
               'if price > 1_000_000:',
-              '    return "$" + str(price/1e6) + "M"',
+              '\u00A0\u00A0\u00A0\u00A0return "$" + str(price/1e6) + "M"',
               '',
               '# After: extract a function',
               'def format_price(p):',
-              '    if p > 1_000_000:',
-              '        return f"${p/1e6:.1f}M"',
-              '    return f"${p:,.0f}"',
+              '\u00A0\u00A0\u00A0\u00A0if p > 1_000_000:',
+              '\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0return f"${p/1e6:.1f}M"',
+              '\u00A0\u00A0\u00A0\u00A0return f"${p:,.0f}"',
             ]} />
           </div>
           <p className="text-sol-base01 text-sm">Repeated logic leads to a helper function.</p>
@@ -88,7 +88,7 @@ function DRYAnalogy() {
         <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 }}
           className="p-6 rounded-2xl bg-white/80 border border-cba-yellow/30 shadow-lg cba-glow">
           <div className="text-sm font-semibold text-cba-gold mb-3 uppercase tracking-wide">In Prompts</div>
-          <div className="font-mono text-sm rounded-lg p-4 mb-4 bg-sol-base2 text-sol-base01 border border-cba-yellow/20 leading-relaxed">
+          <div className="font-mono text-xs rounded-lg p-4 mb-4 bg-sol-base2 text-sol-base01 border border-cba-yellow/20 leading-relaxed">
             <TypingLines delay={1200} lines={[
               '# Before: repeated instruction',
               '> please git commit',

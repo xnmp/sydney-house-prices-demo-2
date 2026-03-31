@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { motion } from 'framer-motion'
 
 interface TerminalLine {
   type: 'prompt' | 'thinking' | 'tool' | 'output' | 'success' | 'blank'
@@ -104,11 +103,8 @@ export function TerminalAnimation({ className = '' }: { className?: string }) {
         className="p-4 font-mono text-sm leading-relaxed h-[420px] overflow-y-auto bg-sol-base2"
       >
         {allLines.map((line, i) => (
-          <motion.div
+          <div
             key={`${cycle}-${i}-${allLines.length}`}
-            initial={{ opacity: 0, y: 3 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.12 }}
             className={line.type === 'blank' ? 'h-2' : ''}
           >
             {line.type === 'tool' && (() => {
@@ -136,7 +132,7 @@ export function TerminalAnimation({ className = '' }: { className?: string }) {
             )}
             {line.type === 'success' && <span className="text-sol-green">{line.text}</span>}
             {line.type === 'output' && <span className="text-sol-base01">{line.text}</span>}
-          </motion.div>
+          </div>
         ))}
         <span className="cursor-blink text-sol-violet font-bold">{'\u2588'}</span>
       </div>

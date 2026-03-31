@@ -107,7 +107,7 @@ function ProjectContext() {
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.4 }}
+          transition={{ delay: 0.2 }}
           className="flex-1 p-6 rounded-2xl bg-white/80 border border-cba-yellow/30 shadow-lg cba-glow"
         >
           <h3 className="font-semibold text-sol-green mb-4 flex items-center gap-2">
@@ -229,8 +229,9 @@ function GlobalAndScoped() {
             <h3 className="text-lg font-semibold text-sol-base03">Scoped Rules</h3>
           </div>
           <div className="font-mono text-xs rounded-lg p-4 mb-3 bg-sol-base2 text-sol-base01 border border-cba-yellow/20">
-            <div className="text-sol-base00">.claude/rules/uv.md</div>
+            <div className="text-sol-base00">~/.claude/rules/python-tooling.md</div>
             <div className="mt-2">Activated <span className="text-sol-cyan font-semibold">conditionally</span></div>
+            <div className="mt-2 text-sol-base1 text-[10px]">e.g. "Use uv, not pip. Use ruff for linting."</div>
           </div>
           <p className="text-sm text-sol-base01">Context-specific rules that activate only when relevant files or patterns are matched.</p>
         </motion.div>

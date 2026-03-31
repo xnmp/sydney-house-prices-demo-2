@@ -261,10 +261,10 @@ function HooksIntro() {
 function HooksExamples() {
   const examples = [
     { hook: 'Git branch naming', rule: "Can't edit files on dev branch \u2014 must switch to feature branch first", type: 'Pre-edit', demo: true },
-    { hook: 'Screenshot verification', rule: 'Feature branches must include screenshots that have been read by the agent', type: 'Pre-commit', demo: false },
-    { hook: 'JIRA acceptance criteria', rule: 'Tickets must include description of required screenshots', type: 'Pre-commit', demo: false },
-    { hook: 'Playwright test required', rule: 'Feature branches must come with a passing Playwright test', type: 'Pre-commit', demo: false },
-    { hook: 'All tests passing', rule: 'All Playwright tests must pass before commit is allowed', type: 'Pre-commit', demo: false },
+    { hook: 'Screenshot verification', rule: 'Feature branches must include screenshots that have been read by the agent', type: 'Pre-merge', demo: false },
+    { hook: 'JIRA acceptance criteria', rule: 'Tickets must include description of required screenshots', type: 'Atlassian CLI', demo: false },
+    { hook: 'Playwright test required', rule: 'Feature branches must come with a passing Playwright test', type: 'Pre-merge', demo: false },
+    { hook: 'All tests passing', rule: 'All Playwright tests must pass before the branch is allowed to merge', type: 'Pre-merge', demo: false },
   ]
 
   return (

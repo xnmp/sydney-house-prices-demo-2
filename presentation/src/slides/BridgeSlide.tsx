@@ -123,7 +123,7 @@ function ManualFeedbackLoop() {
       >
         <div className="flex items-center gap-3 text-sm text-sol-base01">
           <Image className="w-4 h-4 text-sol-violet shrink-0" />
-          <span>Or feed it a screenshot: <code className="px-2 py-0.5 rounded bg-sol-base2 text-sol-violet border border-sol-base1/20">"The app looks wrong! Here's a screenshot \u2014 please fix"</code></span>
+          <span>Or feed it a screenshot: <code className="px-2 py-0.5 rounded bg-sol-base2 text-sol-violet border border-sol-base1/20">"It looks wrong! Here's /tmp/screenshot_xyz.png \u2014 please fix"</code></span>
         </div>
       </motion.div>
     </motion.div>
