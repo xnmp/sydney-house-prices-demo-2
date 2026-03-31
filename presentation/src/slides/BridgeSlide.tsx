@@ -45,42 +45,64 @@ function ComplicatedIntro() {
         className="p-5 rounded-xl bg-cba-yellow/10 border border-cba-yellow/30 max-w-lg text-center"
       >
         <div className="flex items-center justify-center gap-3 mb-2">
-          {/* Oven animation */}
+          {/* Oven with embers */}
           <motion.div
-            className="relative w-14 h-14"
+            className="relative w-16 h-20"
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 1, type: 'spring', stiffness: 200 }}
           >
             {/* Oven body */}
-            <div className="absolute inset-0 rounded-lg bg-sol-base01/10 border-2 border-sol-base01/30" />
+            <div className="absolute inset-0 top-6 rounded-lg bg-sol-base01/10 border-2 border-sol-base01/30" />
             {/* Oven window */}
-            <div className="absolute inset-2 top-1 bottom-4 rounded bg-cba-yellow/20 border border-cba-yellow/40 overflow-hidden">
-              {/* Glow inside oven */}
+            <div className="absolute left-2 right-2 top-7 bottom-6 rounded bg-cba-yellow/20 border border-cba-yellow/40 overflow-hidden">
               <motion.div
                 animate={{ opacity: [0.3, 0.7, 0.3] }}
                 transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute inset-0 bg-gradient-to-t from-cba-yellow/50 to-sol-orange/20"
+                className="absolute inset-0 bg-gradient-to-t from-sol-orange/40 via-cba-yellow/30 to-transparent"
               />
             </div>
             {/* Oven handle */}
-            <div className="absolute bottom-2 left-3 right-3 h-1 rounded-full bg-sol-base01/40" />
-            {/* Steam */}
-            <motion.div
-              animate={{ y: [0, -6, 0], opacity: [0.4, 0.8, 0.4] }}
-              transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute -top-2 left-3 w-1.5 h-3 rounded-full bg-sol-base01/15"
-            />
-            <motion.div
-              animate={{ y: [0, -8, 0], opacity: [0.3, 0.6, 0.3] }}
-              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
-              className="absolute -top-3 left-6 w-1.5 h-3 rounded-full bg-sol-base01/15"
-            />
-            <motion.div
-              animate={{ y: [0, -5, 0], opacity: [0.3, 0.7, 0.3] }}
-              transition={{ duration: 1.3, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
-              className="absolute -top-2 right-3 w-1.5 h-3 rounded-full bg-sol-base01/15"
-            />
+            <div className="absolute bottom-2 left-4 right-4 h-1 rounded-full bg-sol-base01/40" />
+
+            {/* Ember particles floating upward */}
+            {[
+              { left: '20%', delay: 0, dur: 2.2, size: 'w-1.5 h-1.5' },
+              { left: '50%', delay: 0.7, dur: 1.8, size: 'w-2 h-2' },
+              { left: '70%', delay: 0.3, dur: 2.5, size: 'w-1 h-1' },
+              { left: '35%', delay: 1.2, dur: 2.0, size: 'w-1.5 h-1.5' },
+              { left: '60%', delay: 1.6, dur: 1.6, size: 'w-1 h-1' },
+              { left: '80%', delay: 0.5, dur: 2.3, size: 'w-1.5 h-1.5' },
+              { left: '10%', delay: 1.0, dur: 1.9, size: 'w-1 h-1' },
+              { left: '45%', delay: 1.8, dur: 2.1, size: 'w-2 h-2' },
+            ].map((ember, i) => (
+              <motion.div
+                key={i}
+                className={`absolute ${ember.size} rounded-full`}
+                style={{
+                  left: ember.left,
+                  bottom: '60%',
+                  background: i % 3 === 0
+                    ? 'radial-gradient(circle, #FFCC00, #cb4b16)'
+                    : i % 3 === 1
+                      ? 'radial-gradient(circle, #FFE066, #b58900)'
+                      : 'radial-gradient(circle, #FF8C00, #dc322f)',
+                  boxShadow: '0 0 4px rgba(255, 140, 0, 0.6)',
+                }}
+                animate={{
+                  y: [0, -30 - i * 5, -50 - i * 4],
+                  x: [0, (i % 2 === 0 ? 6 : -6), (i % 2 === 0 ? -3 : 4)],
+                  opacity: [0, 0.9, 0],
+                  scale: [0.5, 1, 0.3],
+                }}
+                transition={{
+                  duration: ember.dur,
+                  repeat: Infinity,
+                  delay: ember.delay,
+                  ease: 'easeOut',
+                }}
+              />
+            ))}
           </motion.div>
           <p className="text-sol-base03 font-medium text-lg">Let's put this in the oven...</p>
         </div>
