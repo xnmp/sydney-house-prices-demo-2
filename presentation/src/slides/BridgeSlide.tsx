@@ -44,9 +44,48 @@ function ComplicatedIntro() {
         transition={{ delay: 0.8 }}
         className="p-5 rounded-xl bg-cba-yellow/10 border border-cba-yellow/30 max-w-lg text-center"
       >
-        <p className="text-sol-base03 font-medium mb-2">Let's put this in the oven...</p>
+        <div className="flex items-center justify-center gap-3 mb-2">
+          {/* Oven animation */}
+          <motion.div
+            className="relative w-14 h-14"
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 1, type: 'spring', stiffness: 200 }}
+          >
+            {/* Oven body */}
+            <div className="absolute inset-0 rounded-lg bg-sol-base01/10 border-2 border-sol-base01/30" />
+            {/* Oven window */}
+            <div className="absolute inset-2 top-1 bottom-4 rounded bg-cba-yellow/20 border border-cba-yellow/40 overflow-hidden">
+              {/* Glow inside oven */}
+              <motion.div
+                animate={{ opacity: [0.3, 0.7, 0.3] }}
+                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute inset-0 bg-gradient-to-t from-cba-yellow/50 to-sol-orange/20"
+              />
+            </div>
+            {/* Oven handle */}
+            <div className="absolute bottom-2 left-3 right-3 h-1 rounded-full bg-sol-base01/40" />
+            {/* Steam */}
+            <motion.div
+              animate={{ y: [0, -6, 0], opacity: [0.4, 0.8, 0.4] }}
+              transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+              className="absolute -top-2 left-3 w-1.5 h-3 rounded-full bg-sol-base01/15"
+            />
+            <motion.div
+              animate={{ y: [0, -8, 0], opacity: [0.3, 0.6, 0.3] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
+              className="absolute -top-3 left-6 w-1.5 h-3 rounded-full bg-sol-base01/15"
+            />
+            <motion.div
+              animate={{ y: [0, -5, 0], opacity: [0.3, 0.7, 0.3] }}
+              transition={{ duration: 1.3, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
+              className="absolute -top-2 right-3 w-1.5 h-3 rounded-full bg-sol-base01/15"
+            />
+          </motion.div>
+          <p className="text-sol-base03 font-medium text-lg">Let's put this in the oven...</p>
+        </div>
         <p className="text-sm text-sol-base01">
-          This is a complex prompt. While it's running, let's talk about
+          This is a big prompt. While it's running, let's talk about
           what happens when things go wrong.
         </p>
       </motion.div>
