@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { SlideProps } from '../App'
-import { Wrench, Palette, ClipboardList, Bot, FolderOpen, GitBranch, Globe, Folder, Terminal, ArrowRight, Search } from 'lucide-react'
+import { SlideBackground } from '../components/SlideBackground'
+import { Wrench, Palette, ClipboardList, Bot, FolderOpen, GitBranch, Globe, Folder, Terminal, ArrowRight, Search, Radio } from 'lucide-react'
 
 const categories = [
   { Icon: Wrench, title: 'Tool Preferences', example: 'Use uv for Python package management', color: 'text-sol-blue', bg: 'bg-sol-blue/10' },
@@ -46,10 +47,10 @@ function ProjectContext() {
   const [step, setStep] = useState(0)
   useEffect(() => {
     const timers = [
-      setTimeout(() => setStep(1), 600),
-      setTimeout(() => setStep(2), 1200),
-      setTimeout(() => setStep(3), 1800),
-      setTimeout(() => setStep(4), 2400),
+      setTimeout(() => setStep(1), 2000),
+      setTimeout(() => setStep(2), 5000),
+      setTimeout(() => setStep(3), 9000),
+      setTimeout(() => setStep(4), 13000),
     ]
     return () => timers.forEach(clearTimeout)
   }, [])
@@ -180,15 +181,17 @@ function InitCommand() {
           )}
         </div>
       </motion.div>
-      <motion.p
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.5 }}
-        className="text-sol-base01 text-center"
-      >
-        Saves you from manually documenting everything.<br />
-        Startup time for future sessions drops dramatically.
-      </motion.p>
+      <div className="flex items-center gap-4">
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}
+          className="text-sol-base01 text-center">
+          Saves you from manually documenting everything.<br />
+          Startup time for future sessions drops dramatically.
+        </motion.p>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}
+          className="shrink-0 px-3 py-1.5 rounded-full bg-sol-red/10 border border-sol-red/20 text-sol-red text-xs font-semibold flex items-center gap-1">
+          <Radio className="w-3 h-3" />DEMO
+        </motion.div>
+      </div>
     </motion.div>
   )
 }
@@ -238,13 +241,16 @@ function GlobalAndScoped() {
 
 export function AnatomySlide({ subSlide }: SlideProps) {
   return (
-    <div className="w-full h-full flex items-center justify-center px-16">
-      <AnimatePresence mode="wait">
-        {subSlide === 0 && <CategoriesOverview key="categories" />}
-        {subSlide === 1 && <ProjectContext key="project" />}
-        {subSlide === 2 && <InitCommand key="init" />}
-        {subSlide === 3 && <GlobalAndScoped key="scoped" />}
-      </AnimatePresence>
+    <div className="w-full h-full flex items-center justify-center px-16 relative">
+      <SlideBackground image="/images/bg-anatomy.png" />
+      <div className="relative z-10">
+        <AnimatePresence mode="wait">
+          {subSlide === 0 && <CategoriesOverview key="categories" />}
+          {subSlide === 1 && <ProjectContext key="project" />}
+          {subSlide === 2 && <InitCommand key="init" />}
+          {subSlide === 3 && <GlobalAndScoped key="scoped" />}
+        </AnimatePresence>
+      </div>
     </div>
   )
 }

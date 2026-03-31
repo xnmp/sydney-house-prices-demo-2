@@ -24,7 +24,7 @@ interface SlideConfig {
 const slides: SlideConfig[] = [
   { component: WaitingSlide, subSlideCount: 5, label: 'Welcome' },
   { component: OutlineSlide, subSlideCount: 8, label: 'Outline' },
-  { component: IcebreakerSlide, subSlideCount: 4, label: 'Icebreaker' },
+  { component: IcebreakerSlide, subSlideCount: 7, label: 'Icebreaker' },
   { component: LiveCodingSlide, subSlideCount: 1, label: 'Live Coding' },
   { component: ClaudeMdSlide, subSlideCount: 3, label: 'Claude.md' },
   { component: AnatomySlide, subSlideCount: 4, label: 'Anatomy' },

@@ -1,33 +1,60 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { SlideProps } from '../App'
+import { SlideBackground } from '../components/SlideBackground'
 import { FileText, ArrowRight, RefreshCw, Radio } from 'lucide-react'
 
-function TypingCode({ lines, delay = 0 }: { lines: string[]; delay?: number }) {
-  const [visibleLines, setVisibleLines] = useState(0)
+// Python syntax highlighting tokens
+function PythonLine({ text }: { text: string }) {
+  const highlighted = text
+    .replace(/(def |return |if |else:|for |in |import )/g, '<kw>$1</kw>')
+    .replace(/(#.*)/g, '<cm>$1</cm>')
+    .replace(/(".*?"|'.*?')/g, '<st>$1</st>')
+    .replace(/(\d+[\d_.]*)/g, '<nm>$1</nm>')
+    .replace(/(format_price|price|p)/g, (m, _, offset, full) => {
+      if (full[offset - 1] === '"' || full[offset - 1] === "'") return m
+      return m
+    })
+  const parts = highlighted.split(/(<\/?(?:kw|cm|st|nm)>)/)
+  let currentTag = ''
+  const colorMap: Record<string, string> = {
+    kw: 'text-sol-violet font-semibold',
+    cm: 'text-sol-base1 italic',
+    st: 'text-sol-cyan',
+    nm: 'text-sol-magenta',
+  }
+  return (
+    <span>
+      {parts.map((part, i) => {
+        if (part.startsWith('<') && !part.startsWith('</')) {
+          currentTag = part.replace(/<|>/g, '')
+          return null
+        }
+        if (part.startsWith('</')) {
+          currentTag = ''
+          return null
+        }
+        return <span key={i} className={currentTag ? colorMap[currentTag] : 'text-sol-base01'}>{part}</span>
+      })}
+    </span>
+  )
+}
+
+function TypingLines({ lines, delay = 0 }: { lines: string[]; delay?: number }) {
+  const [visible, setVisible] = useState(0)
   useEffect(() => {
-    setVisibleLines(0)
-    const timers = lines.map((_, i) =>
-      setTimeout(() => setVisibleLines(i + 1), delay + i * 400)
-    )
+    setVisible(0)
+    const timers = lines.map((_, i) => setTimeout(() => setVisible(i + 1), delay + i * 350))
     return () => timers.forEach(clearTimeout)
   }, [lines, delay])
-
   return (
     <>
-      {lines.slice(0, visibleLines).map((line, i) => (
-        <motion.div
-          key={i}
-          initial={{ opacity: 0, x: -5 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.15 }}
-        >
-          {line}
+      {lines.slice(0, visible).map((line, i) => (
+        <motion.div key={i} initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.12 }}>
+          <PythonLine text={line} />
         </motion.div>
       ))}
-      {visibleLines < lines.length && (
-        <span className="cursor-blink text-sol-violet">|</span>
-      )}
+      {visible < lines.length && <span className="cursor-blink text-sol-violet">|</span>}
     </>
   )
 }
@@ -36,57 +63,44 @@ function DRYAnalogy() {
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center gap-8 max-w-4xl">
       <h2 className="text-4xl font-bold text-sol-base03">The DRY Principle &mdash; for Prompts</h2>
-
       <div className="grid grid-cols-2 gap-8 w-full">
-        {/* Code DRY */}
-        <motion.div
-          initial={{ opacity: 0, x: -30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.3 }}
-          className="p-6 rounded-2xl bg-white/80 border border-sol-base2 shadow-lg"
-        >
+        <motion.div initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }}
+          className="p-6 rounded-2xl bg-white/80 border border-sol-base2 shadow-lg">
           <div className="text-sm font-semibold text-sol-blue mb-3 uppercase tracking-wide">In Code</div>
-          <div className="font-mono text-sm rounded-lg p-4 mb-4 bg-sol-base2 text-sol-base01 border border-sol-base1/20">
-            <TypingCode
-              delay={500}
-              lines={[
-                '// Before: repeated logic',
-                'if (price > 1000000) format("$" + price/1e6 + "M")',
-                'if (price > 1000000) format("$" + price/1e6 + "M")',
-                '',
-                '// After: extract a function',
-                'const formatPrice = (p) =>',
-                '  p > 1e6 ? `$${(p/1e6).toFixed(1)}M` : `$${p}`',
-              ]}
-            />
+          <div className="font-mono text-sm rounded-lg p-4 mb-4 bg-sol-base2 text-sol-base01 border border-sol-base1/20 leading-relaxed">
+            <TypingLines delay={500} lines={[
+              '# Before: repeated logic',
+              'if price > 1_000_000:',
+              '    return "$" + str(price/1e6) + "M"',
+              'if price > 1_000_000:',
+              '    return "$" + str(price/1e6) + "M"',
+              '',
+              '# After: extract a function',
+              'def format_price(p):',
+              '    if p > 1_000_000:',
+              '        return f"${p/1e6:.1f}M"',
+              '    return f"${p:,.0f}"',
+            ]} />
           </div>
           <p className="text-sol-base01 text-sm">Repeated logic leads to a helper function.</p>
         </motion.div>
 
-        {/* Prompt DRY */}
-        <motion.div
-          initial={{ opacity: 0, x: 30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.5 }}
-          className="p-6 rounded-2xl bg-white/80 border border-cba-yellow/30 shadow-lg cba-glow"
-        >
+        <motion.div initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 }}
+          className="p-6 rounded-2xl bg-white/80 border border-cba-yellow/30 shadow-lg cba-glow">
           <div className="text-sm font-semibold text-cba-gold mb-3 uppercase tracking-wide">In Prompts</div>
-          <div className="font-mono text-sm rounded-lg p-4 mb-4 bg-sol-base2 text-sol-base01 border border-cba-yellow/20">
-            <TypingCode
-              delay={1200}
-              lines={[
-                '// Before: repeated instruction',
-                '> please git commit',
-                '> please git commit',
-                '> please git commit!',
-                '',
-                '// After: add to CLAUDE.md',
-                'Commit after every meaningful change.',
-              ]}
-            />
+          <div className="font-mono text-sm rounded-lg p-4 mb-4 bg-sol-base2 text-sol-base01 border border-cba-yellow/20 leading-relaxed">
+            <TypingLines delay={1200} lines={[
+              '# Before: repeated instruction',
+              '> please git commit',
+              '> please git commit',
+              '> please git commit!',
+              '',
+              '# After: CLAUDE.md',
+              'Commit after every meaningful change.',
+            ]} />
           </div>
           <p className="text-sol-base01 text-sm">
-            Repeated prompts? Add it to <code className="text-sol-violet font-semibold">CLAUDE.md</code>.
+            Repeated prompts? Add to <code className="text-sol-violet font-semibold">CLAUDE.md</code>.
           </p>
         </motion.div>
       </div>
@@ -100,96 +114,48 @@ function WhatIsClaudeMd() {
       <h2 className="text-4xl font-bold text-sol-base03">
         What is <span className="font-mono text-sol-violet">CLAUDE.md</span>?
       </h2>
-
       <div className="flex gap-6 w-full">
-        {/* Directory structure animation */}
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.3 }}
-          className="w-56 shrink-0"
-        >
+        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }}
+          className="w-56 shrink-0">
           <div className="rounded-xl bg-sol-base2 border border-sol-base1/20 p-4 font-mono text-sm text-sol-base01">
             <div className="font-semibold text-sol-base03 mb-2">my-project/</div>
-            {[
-              { name: 'CLAUDE.md', highlight: true, delay: 0.5 },
-              { name: 'data/', highlight: false, delay: 0.7 },
-              { name: 'src/', highlight: false, delay: 0.8 },
-              { name: 'pyproject.toml', highlight: false, delay: 0.9 },
-            ].map((item) => (
-              <motion.div
-                key={item.name}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: item.delay }}
-                className={`ml-4 py-0.5 ${item.highlight ? 'text-sol-violet font-bold' : ''}`}
-              >
-                {item.highlight ? <FileText className="w-3.5 h-3.5 inline mr-1 -mt-0.5" /> : <span className="mr-1">  </span>}
-                {item.name}
+            {['CLAUDE.md', 'data/', 'src/', 'pyproject.toml'].map((name, i) => (
+              <motion.div key={name} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.5 + i * 0.15 }}
+                className={`ml-4 py-0.5 ${i === 0 ? 'text-sol-violet font-bold' : ''}`}>
+                {i === 0 && <FileText className="w-3.5 h-3.5 inline mr-1 -mt-0.5" />}
+                {i > 0 && <span className="mr-1">  </span>}
+                {name}
               </motion.div>
             ))}
           </div>
         </motion.div>
-
-        {/* Explanation */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="flex-1 p-6 rounded-2xl bg-white/80 border border-sol-base2 shadow-lg"
-        >
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
+          className="flex-1 p-6 rounded-2xl bg-white/80 border border-sol-base2 shadow-lg">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cba-yellow to-cba-gold flex items-center justify-center">
               <FileText className="w-6 h-6 text-sol-base03" />
             </div>
-            <p className="text-lg text-sol-base03 font-medium">
-              Loaded at the start of <span className="font-bold">every session</span>.
-            </p>
+            <p className="text-lg text-sol-base03 font-medium">Loaded at the start of <span className="font-bold">every session</span>.</p>
           </div>
           <ul className="space-y-2.5 text-sol-base01">
-            {[
-              'Instructions persist across conversations',
-              'Lives in your project root \u2014 version controlled',
-              'Changes require a session restart',
-              'The single most impactful config you can set',
-            ].map((item, i) => (
-              <motion.li
-                key={i}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.6 + i * 0.12 }}
-                className="flex items-start gap-2"
-              >
-                <span className="text-cba-yellow mt-0.5">
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </span>
-                {item}
+            {['Instructions persist across conversations', 'Lives in your project root \u2014 version controlled',
+              'Changes require a session restart', 'The single most impactful config you can set'].map((item, i) => (
+              <motion.li key={i} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.6 + i * 0.12 }}
+                className="flex items-start gap-2">
+                <ArrowRight className="w-3.5 h-3.5 text-cba-yellow mt-1 shrink-0" />{item}
               </motion.li>
             ))}
           </ul>
         </motion.div>
       </div>
-
-      {/* File content animation */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.2 }}
-        className="w-full rounded-xl border border-sol-base1/20 overflow-hidden"
-      >
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.2 }}
+        className="w-full rounded-xl border border-sol-base1/20 overflow-hidden">
         <div className="bg-sol-base3 px-4 py-2 text-xs font-mono text-sol-base01 border-b border-sol-base1/20 flex items-center gap-2">
-          <RefreshCw className="w-3 h-3" />
-          CLAUDE.md
+          <RefreshCw className="w-3 h-3" />CLAUDE.md
         </div>
         <div className="bg-sol-base2 p-4 font-mono text-sm text-sol-base01">
-          <TypingCode
-            delay={1500}
-            lines={[
-              '# Project Instructions',
-              '',
-              'Commit after every meaningful change.',
-            ]}
-          />
+          <TypingLines delay={1500} lines={['# Project Instructions', '', 'Commit after every meaningful change.']} />
         </div>
       </motion.div>
     </motion.div>
@@ -200,8 +166,7 @@ function DemoBackground() {
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center gap-6">
       <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sol-red/10 border border-sol-red/20 text-sol-red text-sm font-medium">
-        <Radio className="w-3.5 h-3.5 animate-pulse" />
-        LIVE DEMO
+        <Radio className="w-3.5 h-3.5 animate-pulse" />LIVE DEMO
       </div>
       <h2 className="text-4xl font-bold text-sol-base03">Claude.md in Action</h2>
       <div className="max-w-lg text-center space-y-3 text-sol-base01">
@@ -216,12 +181,15 @@ function DemoBackground() {
 
 export function ClaudeMdSlide({ subSlide }: SlideProps) {
   return (
-    <div className="w-full h-full flex items-center justify-center px-16">
-      <AnimatePresence mode="wait">
-        {subSlide === 0 && <DRYAnalogy key="dry" />}
-        {subSlide === 1 && <WhatIsClaudeMd key="what" />}
-        {subSlide === 2 && <DemoBackground key="demo" />}
-      </AnimatePresence>
+    <div className="w-full h-full flex items-center justify-center px-16 relative">
+      <SlideBackground image="/images/bg-claudemd.png" />
+      <div className="relative z-10">
+        <AnimatePresence mode="wait">
+          {subSlide === 0 && <DRYAnalogy key="dry" />}
+          {subSlide === 1 && <WhatIsClaudeMd key="what" />}
+          {subSlide === 2 && <DemoBackground key="demo" />}
+        </AnimatePresence>
+      </div>
     </div>
   )
 }

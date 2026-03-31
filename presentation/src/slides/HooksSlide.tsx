@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { SlideProps } from '../App'
+import { SlideBackground } from '../components/SlideBackground'
 import {
   Radio, GitBranch, FileText, CheckSquare, TestTube, Image,
   Camera, Send, MessageSquare, TicketCheck, Shield, XCircle,
@@ -312,13 +313,16 @@ function HooksExamples() {
 
 export function HooksSlide({ subSlide }: SlideProps) {
   return (
-    <div className="w-full h-full flex items-center justify-center px-16">
-      <AnimatePresence mode="wait">
-        {subSlide === 0 && <BigProcess key="process" />}
-        {subSlide === 1 && <ForgettingProblem key="forget" />}
-        {subSlide === 2 && <HooksIntro key="intro" />}
-        {subSlide === 3 && <HooksExamples key="examples" />}
-      </AnimatePresence>
+    <div className="w-full h-full flex items-center justify-center px-16 relative">
+      <SlideBackground image="/images/bg-hooks.png" />
+      <div className="relative z-10">
+        <AnimatePresence mode="wait">
+          {subSlide === 0 && <BigProcess key="process" />}
+          {subSlide === 1 && <ForgettingProblem key="forget" />}
+          {subSlide === 2 && <HooksIntro key="intro" />}
+          {subSlide === 3 && <HooksExamples key="examples" />}
+        </AnimatePresence>
+      </div>
     </div>
   )
 }

@@ -46,6 +46,7 @@ const SEQUENCE: TerminalLine[] = [
 ]
 
 const SEQUENCE_DURATION = 14500
+const MAX_LINES = 100
 
 export function TerminalAnimation({ className = '' }: { className?: string }) {
   const [allLines, setAllLines] = useState<TerminalLine[]>([])
@@ -59,7 +60,11 @@ export function TerminalAnimation({ className = '' }: { className?: string }) {
 
     SEQUENCE.forEach((line) => {
       const timer = setTimeout(() => {
-        setAllLines(prev => [...prev, line])
+        setAllLines(prev => {
+          const next = [...prev, line]
+          // Trim to MAX_LINES to prevent unbounded growth
+          return next.length > MAX_LINES ? next.slice(next.length - MAX_LINES) : next
+        })
       }, line.delay)
       timerRefs.current.push(timer)
     })
@@ -86,7 +91,6 @@ export function TerminalAnimation({ className = '' }: { className?: string }) {
 
   return (
     <div className={`rounded-xl overflow-hidden border border-sol-base1/30 bg-sol-base2 ${className}`}>
-      {/* Title bar - light theme */}
       <div className="flex items-center gap-2 px-4 py-2.5 bg-sol-base3 border-b border-sol-base1/20">
         <div className="flex gap-1.5">
           <div className="w-3 h-3 rounded-full bg-sol-red/70" />
@@ -95,15 +99,13 @@ export function TerminalAnimation({ className = '' }: { className?: string }) {
         </div>
         <span className="ml-2 text-xs font-mono text-sol-base01">claude code ~ sydney-house-prices</span>
       </div>
-
-      {/* Terminal content - light theme, fixed height */}
       <div
         ref={containerRef}
         className="p-4 font-mono text-sm leading-relaxed h-[420px] overflow-y-auto bg-sol-base2"
       >
         {allLines.map((line, i) => (
           <motion.div
-            key={i}
+            key={`${cycle}-${i}-${allLines.length}`}
             initial={{ opacity: 0, y: 3 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.12 }}
@@ -132,12 +134,8 @@ export function TerminalAnimation({ className = '' }: { className?: string }) {
                 Thinking...
               </span>
             )}
-            {line.type === 'success' && (
-              <span className="text-sol-green">{line.text}</span>
-            )}
-            {line.type === 'output' && (
-              <span className="text-sol-base01">{line.text}</span>
-            )}
+            {line.type === 'success' && <span className="text-sol-green">{line.text}</span>}
+            {line.type === 'output' && <span className="text-sol-base01">{line.text}</span>}
           </motion.div>
         ))}
         <span className="cursor-blink text-sol-violet font-bold">{'\u2588'}</span>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { SlideProps } from '../App'
+import { SlideBackground } from '../components/SlideBackground'
 import { Zap, ArrowRight, RefreshCw, Radio, FileText } from 'lucide-react'
 
 function SkillsIntro() {
@@ -79,8 +80,9 @@ function SkillAnatomy() {
     { color: 'text-sol-base1', text: '---' },
     { color: '', text: '' },
     { color: 'text-sol-yellow', text: 'name: eda-pipeline' },
-    { color: 'text-sol-yellow', text: 'description: Automated EDA pipeline for tabular datasets' },
-    { color: 'text-sol-yellow', text: 'trigger: When user asks to explore or analyze a dataset' },
+    { color: 'text-sol-yellow', text: 'description: Automated EDA pipeline for tabular' },
+    { color: 'text-sol-yellow', text: '  datasets. Use when user asks to explore or' },
+    { color: 'text-sol-yellow', text: '  analyze a dataset.' },
     { color: '', text: '' },
     { color: 'text-sol-base1', text: '---' },
     { color: '', text: '' },
@@ -141,7 +143,7 @@ function SkillAnatomy() {
       >
         <span className="flex items-center gap-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-sol-yellow" />
-          YAML frontmatter: name, description, trigger
+          YAML frontmatter: name + description (includes trigger)
         </span>
         <span className="flex items-center gap-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-sol-green" />
@@ -206,12 +208,15 @@ function SkillDemo() {
 
 export function SkillsSlide({ subSlide }: SlideProps) {
   return (
-    <div className="w-full h-full flex items-center justify-center px-16">
-      <AnimatePresence mode="wait">
-        {subSlide === 0 && <SkillsIntro key="intro" />}
-        {subSlide === 1 && <SkillAnatomy key="anatomy" />}
-        {subSlide === 2 && <SkillDemo key="demo" />}
-      </AnimatePresence>
+    <div className="w-full h-full flex items-center justify-center px-16 relative">
+      <SlideBackground image="/images/bg-skills.png" />
+      <div className="relative z-10">
+        <AnimatePresence mode="wait">
+          {subSlide === 0 && <SkillsIntro key="intro" />}
+          {subSlide === 1 && <SkillAnatomy key="anatomy" />}
+          {subSlide === 2 && <SkillDemo key="demo" />}
+        </AnimatePresence>
+      </div>
     </div>
   )
 }

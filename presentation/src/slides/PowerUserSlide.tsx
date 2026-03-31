@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import type { SlideProps } from '../App'
+import { SlideBackground } from '../components/SlideBackground'
 import { RefreshCw, TicketCheck, GitFork, Hammer, BookOpen, Blocks, Users, ExternalLink } from 'lucide-react'
 
 const topics = [
@@ -57,14 +58,15 @@ const topics = [
 
 export function PowerUserSlide(_props: SlideProps) {
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center px-16">
+    <div className="w-full h-full flex flex-col items-center justify-center px-16 relative">
+      <SlideBackground image="/images/bg-power.png" />
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         className="text-center mb-8"
       >
         <h2 className="text-4xl font-bold text-sol-base03 mb-2">
-          Power User <span className="gradient-text">Teaser</span>
+          Down the <span className="gradient-text">Rabbit Hole</span>...
         </h2>
         <p className="text-sol-base00 text-lg">Where to go from here</p>
       </motion.div>

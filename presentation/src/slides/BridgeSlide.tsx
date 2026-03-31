@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import type { SlideProps } from '../App'
+import { SlideBackground } from '../components/SlideBackground'
 import {
   Radio, ArrowRight, Eye, Clipboard, MessageSquare, RefreshCw,
   Globe, FileText, Cloud, Image, ShieldCheck, Lock, Coffee,
@@ -325,14 +326,17 @@ function AutonomySlide() {
 
 export function BridgeSlide({ subSlide }: SlideProps) {
   return (
-    <div className="w-full h-full flex items-center justify-center px-16">
-      <AnimatePresence mode="wait">
-        {subSlide === 0 && <ComplicatedIntro key="intro" />}
-        {subSlide === 1 && <ManualFeedbackLoop key="loop" />}
-        {subSlide === 2 && <BuildBridges key="bridges" />}
-        {subSlide === 3 && <ScreenshotBridge key="screenshot" />}
-        {subSlide === 4 && <AutonomySlide key="autonomy" />}
-      </AnimatePresence>
+    <div className="w-full h-full flex items-center justify-center px-16 relative">
+      <SlideBackground image="/images/bg-bridges.png" />
+      <div className="relative z-10">
+        <AnimatePresence mode="wait">
+          {subSlide === 0 && <ComplicatedIntro key="intro" />}
+          {subSlide === 1 && <ManualFeedbackLoop key="loop" />}
+          {subSlide === 2 && <BuildBridges key="bridges" />}
+          {subSlide === 3 && <ScreenshotBridge key="screenshot" />}
+          {subSlide === 4 && <AutonomySlide key="autonomy" />}
+        </AnimatePresence>
+      </div>
     </div>
   )
 }

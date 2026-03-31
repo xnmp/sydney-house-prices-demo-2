@@ -1,11 +1,13 @@
 import { motion } from 'framer-motion'
 import type { SlideProps } from '../App'
 import { TerminalAnimation } from '../components/TerminalAnimation'
+import { SlideBackground } from '../components/SlideBackground'
 import { Radio } from 'lucide-react'
 
 export function LiveCodingSlide(_props: SlideProps) {
   return (
     <div className="w-full h-full flex flex-col items-center justify-center px-16 relative">
+      <SlideBackground image="/images/bg-livecoding.png" />
       <div className="absolute inset-0 bg-gradient-to-br from-sol-base3 via-sol-base3 to-cba-yellow/5 pointer-events-none" />
 
       <motion.div
