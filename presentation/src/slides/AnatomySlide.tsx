@@ -103,11 +103,11 @@ function ProjectContext() {
           </motion.div>
         </motion.div>
 
-        {/* The solution */}
+        {/* The solution - only appears after the left animation completes */}
         <motion.div
           initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.2 }}
+          animate={{ opacity: step >= 4 ? 1 : 0, x: step >= 4 ? 0 : 20 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="flex-1 p-6 rounded-2xl bg-white/80 border border-cba-yellow/30 shadow-lg cba-glow"
         >
           <h3 className="font-semibold text-sol-green mb-4 flex items-center gap-2">
