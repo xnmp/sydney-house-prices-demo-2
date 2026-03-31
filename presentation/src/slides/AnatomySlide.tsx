@@ -59,7 +59,7 @@ function ProjectContext() {
     { icon: Search, text: 'Claude explores your codebase...', color: 'text-sol-blue' },
     { icon: FolderOpen, text: 'Reads directories, understands structure...', color: 'text-sol-cyan' },
     { icon: ClipboardList, text: 'Parses configs, dependencies...', color: 'text-sol-green' },
-    { icon: Terminal, text: 'This takes ~5 minutes on large projects', color: 'text-sol-orange' },
+    { icon: Terminal, text: 'This takes 2 or more minutes on large projects', color: 'text-sol-orange' },
   ]
 
   return (
