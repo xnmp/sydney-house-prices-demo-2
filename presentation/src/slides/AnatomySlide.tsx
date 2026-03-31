@@ -228,12 +228,18 @@ function GlobalAndScoped() {
             <Folder className="w-5 h-5 text-cba-gold" />
             <h3 className="text-lg font-semibold text-sol-base03">Scoped Rules</h3>
           </div>
-          <div className="font-mono text-xs rounded-lg p-4 mb-3 bg-sol-base2 text-sol-base01 border border-cba-yellow/20">
-            <div className="text-sol-base00">~/.claude/rules/python-tooling.md</div>
-            <div className="mt-2">Activated <span className="text-sol-cyan font-semibold">conditionally</span></div>
-            <div className="mt-2 text-sol-base1 text-[10px]">e.g. "Use uv, not pip. Use ruff for linting."</div>
+          <div className="font-mono text-[10px] rounded-lg p-3 mb-3 bg-sol-base2 text-sol-base01 border border-cba-yellow/20 whitespace-pre leading-relaxed">
+            <div className="text-sol-base1">---</div>
+            <div><span className="text-sol-yellow">paths</span><span className="text-sol-base1">:</span></div>
+            <div>  - <span className="text-sol-cyan">"**/*.py"</span></div>
+            <div>  - <span className="text-sol-cyan">"**/pyproject.toml"</span></div>
+            <div>  - <span className="text-sol-cyan">"**/requirements*.txt"</span></div>
+            <div className="text-sol-base1">---</div>
+            <div className="mt-1">Use uv as the package manager.</div>
+            <div>Do not use pip, pipenv, or poetry.</div>
+            <div>Use pyrefly for type checking.</div>
           </div>
-          <p className="text-sm text-sol-base01">Context-specific rules that activate only when relevant files or patterns are matched.</p>
+          <p className="text-sm text-sol-base01">Activates only when matched file patterns are touched.</p>
         </motion.div>
       </div>
     </motion.div>
