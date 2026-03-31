@@ -50,7 +50,7 @@ function SkillsIntro() {
         className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sol-red/10 border border-sol-red/20 text-sol-red text-sm font-medium"
       >
         <Radio className="w-3.5 h-3.5 animate-pulse" />
-        DEMO &mdash; turn our pipeline into a skill, then talk through anatomy while it runs
+        DEMO
       </motion.div>
 
       <motion.div
